@@ -1,0 +1,17 @@
+@import url("https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Big+Shoulders+Display:wght@800&display=swap");
+@tailwind base; @tailwind components; @tailwind utilities;
+:root { --bg: 18 19 21; --ink: 236 236 232; --muted: 160 162 166; --accent: 190 196 204; }
+[data-universe="gachiakuta"] { --bg: 12 12 12; --ink: 244 242 238; --muted: 168 164 158; --accent: 225 36 36; }
+body { @apply bg-bg font-body text-ink antialiased; }
+:focus-visible { outline: 3px solid rgb(var(--accent)); outline-offset: 3px; }
+.torn { clip-path: polygon(0 4%, 18% 0, 47% 3%, 76% 0, 100% 5%, 99% 96%, 71% 100%, 38% 97%, 9% 100%, 0 95%); }
+:root { --accent: 225 36 36; color-scheme: dark; }
+body { background-image: repeating-linear-gradient(115deg, transparent 0 38px, rgb(255 255 255 / .018) 38px 40px); }
+input:not([type=checkbox]), select, textarea { background: #0c0c0c; border: 1px solid #555; padding: .5rem; color: inherit; }
+.card { background: #17181a; border-left: 6px solid rgb(var(--accent)); padding: 1rem 1.25rem; }
+body { background-image: radial-gradient(rgb(255 255 255 / .07) 1px, transparent 1.5px); background-size: 9px 9px; }
+h1 { display: table; background: #f4f2ee; color: #0c0c0c; padding: .1em .35em; transform: rotate(-1.5deg); box-shadow: 8px 8px 0 rgb(var(--accent)); }
+h2 { text-transform: uppercase; letter-spacing: .03em; }
+.card, fieldset { background: #17181a; border: 3px solid #f4f2ee; box-shadow: 7px 7px 0 rgb(var(--accent)); padding: 1rem 1.25rem; min-width: 0; }
+fieldset { margin-top: 1.5rem; }
+legend { background: #f4f2ee; color: #0c0c0c; font-family: 'Big Shoulders Display', Impact, sans-serif; font-size: 1.5rem; padding: 0 .5rem; }
