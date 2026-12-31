@@ -78,11 +78,13 @@ export function createBleachCombatState(input: Omit<BleachCombatState, "resource
 export function availableBleachTechniques(state: BleachCombatState) {
   return Object.values(BLEACH_TECHNIQUES).flat().filter((technique) => {
     const rule = TECHNIQUE_RULES[technique.id];
-    const formUnlocked = technique.id === "shikai-release"
-      ? state.unlockedForms?.includes("shikai")
-      : technique.id === "bankai-release"
-        ? state.unlockedForms?.includes("bankai")
-        : true;
+    const requiredForm: Record<string, string> = {
+      "shikai-release": "shikai", "bankai-release": "bankai",
+      "vollstandig-release": "vollstandig", mask: "vizard-mask",
+      resurreccion: "resurreccion",
+    };
+    const required = requiredForm[technique.id];
+    const formUnlocked = !required || state.unlockedForms?.includes(required);
     return !!rule && !!formUnlocked && rule.origins.includes(state.origin) && (!rule.conditions || (!!state.condition && rule.conditions.includes(state.condition))) && (!rule.unlock || state.level >= rule.unlock);
   });
 }
