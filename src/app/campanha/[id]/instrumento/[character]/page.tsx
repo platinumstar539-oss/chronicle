@@ -15,8 +15,8 @@ export default async function Instrument({ params, searchParams }: { params: Pro
   const db = await createClient();
   const { data: { user } } = await db.auth.getUser();
   if (!user) redirect("/entrar");
-  const { data: c } = await db.from("characters").select("name").eq("id", character).eq("campaign_id", id).single();
-  if (!c) notFound();
+  const { data: c } = await db.from("characters").select("name,owner_id").eq("id", character).eq("campaign_id", id).single();
+  if (!c || (c.owner_id!==user.id && !((await db.rpc("has_role",{c:id,roles:["owner","master"]})).data))) notFound();
   const { data: me } = await db.from("campaign_members").select("role").eq("campaign_id", id).eq("user_id", user.id).single();
   const { data: vi } = await db.from("vital_instruments").select().eq("character_id", character).maybeSingle();
   const { data: list } = await db.from("techniques").select().eq("character_id", character);
