@@ -7,7 +7,7 @@ import { ATTRIBUTES, SKILL_KEYS, validAttributes, validSkills, type Attributes, 
 const text=(f:FormData,k:string)=>String(f.get(k)??"").trim();
 export async function createCampaign(f:FormData) {
  const db=await createClient(),universe=text(f,"universe");
- const {data,error}=await db.from("campaigns").insert({name:text(f,"name"),universe_id:["hunter-x-hunter","bleach","livre"].includes(universe)?universe:"gachiakuta"}).select("id").single();
+ const {data,error}=await db.from("campaigns").insert({name:text(f,"name"),universe_id:["hunter-x-hunter","bleach","blue-lock","livre"].includes(universe)?universe:"gachiakuta"}).select("id").single();
  if(error)console.log("ERRO CAMPANHA:",error.message);
  redirect(data?`/campanha/${data.id}`:"/painel");
 }
