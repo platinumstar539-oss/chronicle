@@ -16,7 +16,7 @@ export function BleachSheetForm({campaign,character,gm}:{campaign:string;charact
  <label>Controle da máscara Vizard (0–3)<input type="number" name="maskControl" min="0" max="3" defaultValue={s.powers?.maskControl??0} className={box}/></label>
 
  <h3 className="font-display text-2xl">Trilha específica da origem</h3>
- {s.origin==="shinigami"||!character?<div className="grid gap-2 sm:grid-cols-2">
+ {true?<div className="grid gap-2 sm:grid-cols-2">
   <label>Divisão<select name="division" defaultValue={s.powers?.division??""} className={box}><option value="">Ainda não definida</option>{Array.from({length:13},(_,i)=><option key={i+1} value={String(i+1)}>{i+1}ª Divisão</option>)}</select></label>
   <label>Posto<select name="rank" defaultValue={s.powers?.rank??"unseated"} className={box}><option value="academy">Academia</option><option value="unseated">Sem assento</option><option value="seated">Oficial de assento</option><option value="lieutenant">Tenente</option><option value="captain">Capitão</option></select></label>
   <label>Nome da Zanpakutō<input name="zanpakutoName" defaultValue={s.powers?.zanpakutoName??""} className={box}/></label>
@@ -26,21 +26,21 @@ export function BleachSheetForm({campaign,character,gm}:{campaign:string;charact
   <label>Conceito e efeito do Shikai<textarea name="shikai" rows={2} defaultValue={s.powers?.shikai??""} className={box}/></label>
   <label>Conceito e efeito do Bankai<textarea name="bankai" rows={2} defaultValue={s.powers?.bankai??""} className={box}/></label>
  </div>:null}
- {s.origin==="quincy"?<div className="grid gap-2 sm:grid-cols-2">
+ {true?<div className="grid gap-2 sm:grid-cols-2">
   <label>Linhagem / tradição<input name="quincyLineage" defaultValue={s.powers?.quincyLineage??""} className={box}/></label>
   <label>Blut dominado<select name="blutType" defaultValue={s.powers?.blutType??"none"} className={box}><option value="none">Ainda não domina</option><option value="vene">Blut Vene</option><option value="arterie">Blut Arterie</option><option value="both">Ambos, alternados</option></select></label>
   <label>Arma espiritual<input name="quincyWeapon" defaultValue={s.powers?.quincyWeapon??""} className={box}/></label>
   <label>Schrift (se concedida na história)<input name="schrift" defaultValue={s.powers?.schrift??""} className={box}/></label>
   <label>Vollständig / evolução<textarea name="vollstandig" rows={2} defaultValue={s.powers?.vollstandig??""} className={box}/></label>
  </div>:null}
- {s.origin==="hollow"?<div className="grid gap-2 sm:grid-cols-2">
+ {true?<div className="grid gap-2 sm:grid-cols-2">
   <label>Classificação<select name="hollowClass" defaultValue={s.powers?.hollowClass??"common"} className={box}><option value="common">Hollow comum</option><option value="gillian">Gillian</option><option value="adjuchas">Adjuchas</option><option value="vastolorde">Vasto Lorde</option></select></label>
   <label>Máscara / aparência<textarea name="hollowMask" rows={2} defaultValue={s.powers?.hollowMask??""} className={box}/></label>
   <label>Tipo de Cero<input name="ceroType" defaultValue={s.powers?.ceroType??""} className={box}/></label>
   <label>Resurrección / nome e comando<textarea name="resurreccion" rows={2} defaultValue={s.powers?.resurreccion??""} className={box}/></label>
  </div>:null}
- {s.condition==="fullbringer"?<label>Manifestação do Fullbring<textarea name="fullbring" rows={2} defaultValue={s.powers?.fullbring??""} className={box}/></label>:null}
- {s.condition==="vizard"?<label>Limitações e técnicas Hollow da máscara<textarea name="vizardLimits" rows={2} defaultValue={s.powers?.vizardLimits??""} className={box}/></label>:null}
+ {true?<label>Manifestação do Fullbring<textarea name="fullbring" rows={2} defaultValue={s.powers?.fullbring??""} className={box}/></label>:null}
+ {true?<label>Limitações e técnicas Hollow da máscara<textarea name="vizardLimits" rows={2} defaultValue={s.powers?.vizardLimits??""} className={box}/></label>:null}
  <p className="text-xs text-muted">Apenas o Mestre aprova desbloqueios de Shikai, Bankai, Schrift, Vollständig, classes avançadas de Hollow, Resurrección e domínio de Fullbring. Preencher o campo não concede automaticamente a transformação.</p>
  <h3 className="font-display text-2xl">Recurso e progressão</h3><label>Recurso atual<input type="number" name="resourceCurrent" min="0" defaultValue={s.resource?.current??10} className={box}/></label>
  <div className="grid grid-cols-2 gap-2"><label>Nível<input type="number" name="level" min="1" max="10" defaultValue={s.progression?.level??1} readOnly={!gm} className={box}/></label><label>XP<input type="number" name="xp" min="0" defaultValue={s.progression?.xp??0} readOnly={!gm} className={box}/></label></div>
