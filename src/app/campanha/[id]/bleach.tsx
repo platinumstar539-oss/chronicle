@@ -5,6 +5,7 @@ import { CharacterImageUpload } from "@/components/character-image-upload";
 import { BleachSheetForm } from "./bleach-sheet-form";
 import { BLEACH_RACIAL_TRAIT_BY_ORIGIN } from "@/universes/bleach/rules";
 import { availableBleachTechniques } from "@/universes/bleach/engine";
+import { CampaignHeader } from "./campaign-header";
 
 type Row = { id: string; name: string; owner_id: string; approved: boolean; image_url: string | null; sheet: Record<string, any> };
 const feedback: Record<string, string> = {
@@ -25,17 +26,10 @@ export async function BleachCampaign({ id, name, gm, userId, owner, canCreate, m
   const characters = (data ?? []) as Row[];
 
   return <main className="mx-auto max-w-5xl px-6 py-10">
-    <h1 className="mt-5 font-display text-5xl">{name}</h1>
-    <p className="mt-2 text-muted">Bleach · Fichas de personagem</p>
-    {msg && feedback[msg] && <p role="status" className="mt-4 border-l-4 border-accent p-3">{feedback[msg]}</p>}
-    <a className="mt-2 inline-block underline" href={`/campanha/${id}/regras`}>Abrir livro de regras e técnicas</a>
-    <a className="ml-4 mt-2 inline-block underline" href={`/campanha/${id}/combate`}>Abrir combate</a>
-
-    {owner && <form action={addMember} className="mt-5 flex flex-wrap gap-2">
-      <input type="hidden" name="campaign" value={id} />
-      <input name="email" type="email" required placeholder="E-mail do participante" className="border border-muted bg-bg p-2" />
-      <button className="underline">Adicionar participante</button>
-    </form>}
+    <CampaignHeader name={name} universe="bleach" actions={[{href:`/campanha/${id}/regras`,label:"Livro de regras",detail:"Regras, raças e técnicas espirituais"},{href:`/campanha/${id}/combate`,label:"Combate",detail:"Encontros, turnos e combatentes"}]}>
+      {owner?<form action={addMember} className="flex flex-col gap-3 sm:flex-row sm:items-center"><input type="hidden" name="campaign" value={id}/><label className="min-w-0 flex-1 text-sm text-muted">E-mail do participante<input name="email" type="email" required placeholder="nome@exemplo.com" className="mt-1 block w-full"/></label><button className="min-h-10 border border-accent px-4 py-2 font-semibold transition hover:bg-accent hover:text-black">+ Adicionar participante</button></form>:<p className="text-sm text-muted">Apenas o responsável pela campanha pode convidar participantes.</p>}
+    </CampaignHeader>
+    {msg && feedback[msg] && <p role="status" className="card mb-5">{feedback[msg]}</p>}
 
     <section className="mt-8 grid gap-4">
       {characters.map((character) => {
