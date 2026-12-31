@@ -30,16 +30,12 @@ const RESOURCE_BY_ORIGIN: Record<BleachOrigin, { name: string; key: string }> = 
 };
 
 const TECHNIQUE_RULES: Record<string, { origins: BleachOrigin[]; conditions?: BleachCondition[]; cost: number; action: string; attribute: string; skill?: string; bonus?: number; defense?: number; duration?: number; unlock?: number }> = {
-  "basic-zanjutsu": { origins: ["shinigami"], cost: 0, action: "principal", attribute: "forca", skill: "zanjutsu" },
   shunpo: { origins: ["shinigami"], cost: 2, action: "movimento", attribute: "agilidade", skill: "hoho", bonus: 2 },
   "hado-basic": { origins: ["shinigami"], cost: 2, action: "principal", attribute: "controleEspiritual", skill: "kido" },
   bakudo: { origins: ["shinigami"], cost: 3, action: "principal", attribute: "controleEspiritual", skill: "kido", bonus: 2 },
-  "shikai-release": { origins: ["shinigami"], cost: 3, action: "rapida", attribute: "controleEspiritual", unlock: 3 },
-  "spirit-arrow": { origins: ["quincy"], cost: 1, action: "principal", attribute: "percepcao", skill: "pontaria" },
   hirenkyaku: { origins: ["quincy"], cost: 2, action: "movimento", attribute: "agilidade", skill: "reishi", bonus: 2 },
   "blut-vene": { origins: ["quincy"], cost: 2, action: "rapida", attribute: "resistencia", defense: 2 },
   "blut-arterie": { origins: ["quincy"], cost: 2, action: "rapida", attribute: "forca", bonus: 2 },
-  "reishi-construct": { origins: ["quincy"], cost: 3, action: "principal", attribute: "controleEspiritual", skill: "reishi" },
   focus: { origins: ["human"], cost: 1, action: "rapida", attribute: "intelecto", bonus: 2 },
   "spirit-awareness": { origins: ["human"], cost: 0, action: "livre", attribute: "percepcao", skill: "percepcaoEspiritual" },
   improvised: { origins: ["human"], cost: 1, action: "principal", attribute: "intelecto" },
@@ -90,7 +86,6 @@ export function useBleachTechnique(state: BleachCombatState, techniqueId: string
   if (rule.conditions && (!state.condition || !rule.conditions.includes(state.condition))) return { ok: false, state, message: "A condição necessária não está ativa na ficha." };
   if (rule.unlock && state.level < rule.unlock) return { ok: false, state, message: "O personagem ainda não alcançou o marco de progressão desta técnica." };
   if (state.resource.current < rule.cost) return { ok: false, state, message: "Recurso insuficiente." };
-  if (techniqueId === "shikai-release" && state.level < 3) return { ok: false, state, message: "Shikai exige o marco narrativo e nível mínimo 3." };
   if (techniqueId === "blut-vene" && state.activeForms?.includes("blut-arterie")) return { ok: false, state, message: "Blut Vene e Blut Arterie não podem ficar ativos ao mesmo tempo." };
   if (techniqueId === "blut-arterie" && state.activeForms?.includes("blut-vene")) return { ok: false, state, message: "Blut Arterie e Blut Vene não podem ficar ativos ao mesmo tempo." };
   if (techniqueId === "hollow-cero" && !state.activeForms?.includes("vizard-mask")) return { ok: false, state, message: "Cero Vizard exige a máscara ativa." };
@@ -102,7 +97,6 @@ export function useBleachTechnique(state: BleachCombatState, techniqueId: string
     activeForms.push(techniqueId);
   }
   if (techniqueId === "mask") activeForms.push("vizard-mask");
-  if (techniqueId === "shikai-release") activeForms.push("shikai");
   if (techniqueId === "resurreccion") activeForms.push("resurreccion");
   if (techniqueId === "fullbring-manifest") activeForms.push("fullbring-manifested");
 
@@ -111,7 +105,6 @@ export function useBleachTechnique(state: BleachCombatState, techniqueId: string
   if (techniqueId === "fullbring-guard") return { ok: true, state: next, message: "Defesa de Fullbring preparada: reduza 1d6 do próximo dano válido." };
   if (techniqueId === "mask") return { ok: true, state: next, message: "Máscara Vizard ativada por até 3 rodadas. Ao terminar, aplique Exaustão." };
   if (techniqueId === "resurreccion") return { ok: true, state: next, message: "Resurrección ativada. Use os efeitos pessoais aprovados na ficha." };
-  if (techniqueId === "shikai-release") return { ok: true, state: next, message: "Shikai liberado. Aplique o efeito pessoal da Zanpakutō." };
   if (["blut-vene", "hierro"].includes(techniqueId)) return { ok: true, state: next, message: "Defesa ativada; recebe +2 Defesa até o início do próximo turno." };
   if (techniqueId === "blut-arterie") return { ok: true, state: next, message: "Blut Arterie ativado; o próximo ataque Quincy recebe +2 dano." };
 
