@@ -199,9 +199,11 @@ export const BLEACH_TECHNIQUES = {
     {id:"hado-basic",name:"Hadō",cost:2,action:"Principal",effect:"Ataque espiritual à distância; dano 1d8 + Controle Espiritual."},
     {id:"bakudo",name:"Bakudō",cost:3,action:"Principal",effect:"Alvo faz teste resistido; em falha fica Imobilizado até o fim do próximo turno."},
     {id:"shikai-release",name:"Liberar Shikai",cost:3,action:"Rápida",effect:"Ativa o efeito pessoal da Zanpakutō por uma cena; requer Shikai desbloqueado."},
+    {id:"bankai-release",name:"Liberar Bankai",cost:6,action:"Rápida",effect:"Ativa o Bankai por uma cena; requer Bankai conquistado e aprovado pelo Mestre."},
   ],
   quincy: [
     {id:"spirit-arrow",name:"Heilig Pfeil",cost:1,action:"Principal",effect:"Ataque à distância; dano 1d8 + Percepção."},
+    {id:"reishi-construct",name:"Construto de Reishi",cost:3,action:"Principal",effect:"Cria uma ferramenta ou barreira simples por uma cena; resistência e limites definidos pelo Mestre."},
     {id:"hirenkyaku",name:"Hirenkyaku",cost:2,action:"Movimento",effect:"Desloca-se até 12 m e recebe +2 Defesa até o próximo turno."},
     {id:"blut-vene",name:"Blut Vene",cost:2,action:"Rápida",effect:"Recebe +2 Defesa até o próximo turno; não pode manter Blut Arterie simultaneamente."},
     {id:"blut-arterie",name:"Blut Arterie",cost:2,action:"Rápida",effect:"Próximo ataque Quincy causa +2 dano; encerra Blut Vene."},
