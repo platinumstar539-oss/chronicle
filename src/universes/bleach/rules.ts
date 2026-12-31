@@ -21,18 +21,27 @@ export const SHINIGAMI_PATHS = [
   { id: "captain", label: "Capitão", kind: "posto" },
 ] as const;
 
-/** Menos é a classe abrangente; Gillian, Adjuchas e Vasto Lorde são tipos dentro dela. */
+/**
+ * Hierarquia resumida: Menos é uma classe de Hollow.
+ * Gillian, Adjuchas e Vasto Lorde são classificações dentro dos Menos,
+ * não três degraus obrigatórios para todo personagem.
+ * Arrancar é uma condição/ramificação distinta, não um estágio universal.
+ */
 export const HOLLOW_PATHS = [
-  { id: "hollow", label: "Hollow", tier: 0 },
-  { id: "menos", label: "Menos Grande", tier: 1 },
-  { id: "gillian", label: "Gillian", tier: 2 },
-  { id: "adjuchas", label: "Adjuchas", tier: 3 },
-  { id: "vastolorde", label: "Vasto Lorde", tier: 4 },
-  { id: "arrancar", label: "Arrancar", tier: 5 },
+  { id: "hollow", label: "Hollow comum", branch: "base" },
+  {
+    id: "menos", label: "Menos", branch: "evolucao",
+    classifications: [
+      { id: "gillian", label: "Gillian" },
+      { id: "adjuchas", label: "Adjuchas" },
+      { id: "vastolorde", label: "Vasto Lorde" },
+    ],
+  },
+  { id: "arrancar", label: "Arrancar", branch: "transformacao" },
 ] as const;
 export const HOLLOW_EVOLUTION_NOTES = [
   "Nem todo Hollow alcança a classe Menos.",
-  "Gillian, Adjuchas e Vasto Lorde são classificações dentro dos Menos, e a progressão não é garantida nem automática.",
+  "Gillian, Adjuchas e Vasto Lorde são classificações dentro dos Menos; a transição entre elas não é garantida nem automática.",
   "Arrancar descreve Hollows que romperam parte de sua máscara e adquiriram características semelhantes às de Shinigami; não é simplesmente o próximo estágio obrigatório de todo Hollow.",
 ] as const;
 
