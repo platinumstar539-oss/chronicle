@@ -14,6 +14,7 @@ export default async function CampaignLayout({ children, params }: { children: R
     ["diario", "Missões e diário"], ["combate", "Combate"], ["chat", "Chat"],
     ["criaturas", "Criaturas e NPCs"]
   ];
+  if (c?.universe_id === "bleach") { links.push(["regras","Regras de Bleach"]); if (gm) links.push(["mestre","Ferramentas do mestre"]); }
   if (c?.universe_id === "hunter-x-hunter") {
     links.push(["regras","Regras de HxH"]);
     if (gm) links.push(["mestre","Ferramentas do mestre"]);
