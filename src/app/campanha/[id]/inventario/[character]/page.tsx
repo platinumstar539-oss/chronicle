@@ -6,10 +6,10 @@ export default async function Inventory({ params }: { params: Promise<{ id: stri
   const { id, character } = await params;
   const db = await createClient();
   const { data: gm } = await db.rpc("has_role", { c: id, roles: ["owner", "master"] });
-  const { data: c } = await db.from("characters").select("name,progress").eq("id", character).single();
+  const { data: c } = await db.from("characters").select("name,progress,owner_id").eq("id", character).single();
   const { data: items } = await db.from("items").select().eq("character_id", character).order("name");
   const hidden = <><input type="hidden" name="campaign" value={id} /><input type="hidden" name="character" value={character} /></>;
-  if (!c) return <main className="p-8">Ficha não encontrada.</main>;
+  if (!c || (!gm && c.owner_id!== (await db.auth.getUser()).data.user?.id)) return <main className="p-8">Ficha não encontrada.</main>;
   const L = labels["pt-BR"];
   return (
     <main className="mx-auto max-w-2xl px-6 py-8">
