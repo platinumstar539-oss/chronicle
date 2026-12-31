@@ -114,6 +114,8 @@ export function useBleachTechnique(state: BleachCombatState, techniqueId: string
   if (!rule.origins.includes(state.origin)) return { ok: false, state, message: "Esta técnica não pertence à origem do personagem." };
   if (rule.conditions && (!state.condition || !rule.conditions.includes(state.condition))) return { ok: false, state, message: "A condição necessária não está ativa na ficha." };
   if (rule.unlock && state.level < rule.unlock) return { ok: false, state, message: "O personagem ainda não alcançou o marco de progressão desta técnica." };
+  if (techniqueId === "shikai-release" && !state.unlockedForms?.includes("shikai")) return { ok: false, state, message: "Shikai ainda não foi aprovado e desbloqueado pelo Mestre." };
+  if (techniqueId === "bankai-release" && !state.unlockedForms?.includes("bankai")) return { ok: false, state, message: "Bankai ainda não foi aprovado e desbloqueado pelo Mestre." };
   if (state.resource.current < rule.cost) return { ok: false, state, message: "Recurso insuficiente." };
   if (techniqueId === "blut-vene" && state.activeForms?.includes("blut-arterie")) return { ok: false, state, message: "Blut Vene e Blut Arterie não podem ficar ativos ao mesmo tempo." };
   if (techniqueId === "blut-arterie" && state.activeForms?.includes("blut-vene")) return { ok: false, state, message: "Blut Arterie e Blut Vene não podem ficar ativos ao mesmo tempo." };
