@@ -65,6 +65,9 @@ export async function saveBleachCharacter(form: FormData) {
     (conditionValue === "vizard" && origin === "shinigami") ||
     (conditionValue === "arrancar" && origin === "hollow");
   if (!validCondition) redirect(`/campanha/${campaign}?msg=invalid`);
+  if (!isMaster && ["vizard", "arrancar"].includes(conditionValue) && previous.condition !== conditionValue) {
+    redirect(`/campanha/${campaign}?msg=forbidden`);
+  }
 
   const attributes = applyBleachRacialTrait(origin, baseAttributes);
   const level = isMaster
@@ -75,6 +78,28 @@ export async function saveBleachCharacter(form: FormData) {
     : Math.max(0, previous.progression?.xp ?? 0);
   const resource = normalizeBleachResource(origin, attributes, level, num(form, "resourceCurrent", 10));
   const maskControl = Math.max(0, Math.min(3, num(form, "maskControl", 0)));
+  const submittedPowers = {
+    weapon: str(form, "weapon"), personalPower: str(form, "personalPower"),
+    techniques: str(form, "techniques"), object: str(form, "object"), maskControl,
+    division: str(form, "division"), rank: str(form, "rank"),
+    zanpakutoName: str(form, "zanpakutoName"), innerSpirit: str(form, "innerSpirit"),
+    releaseCommand: str(form, "releaseCommand"), zanpakutoStage: str(form, "zanpakutoStage"),
+    shikai: str(form, "shikai"), bankai: str(form, "bankai"),
+    quincyLineage: str(form, "quincyLineage"), blutType: str(form, "blutType"),
+    quincyWeapon: str(form, "quincyWeapon"), schrift: str(form, "schrift"), vollstandig: str(form, "vollstandig"),
+    hollowClass: str(form, "hollowClass"), hollowMask: str(form, "hollowMask"),
+    ceroType: str(form, "ceroType"), resurreccion: str(form, "resurreccion"),
+    fullbring: str(form, "fullbring"), vizardLimits: str(form, "vizardLimits"),
+  };
+  const powers = isMaster ? submittedPowers : {
+    ...submittedPowers,
+    rank: previous.powers?.rank ?? "unseated",
+    zanpakutoStage: previous.powers?.zanpakutoStage ?? "sealed",
+    schrift: previous.powers?.schrift ?? "",
+    vollstandig: previous.powers?.vollstandig ?? "",
+    hollowClass: previous.powers?.hollowClass ?? "common",
+    resurreccion: previous.powers?.resurreccion ?? "",
+  };
 
   const sheet = {
     ...previous,
@@ -86,13 +111,10 @@ export async function saveBleachCharacter(form: FormData) {
     skills,
     profile: Object.fromEntries(["age", "appearance", "personality", "history", "affiliation"].map((key) => [key, str(form, key)])),
     resource,
-    powers: {
-      weapon: str(form, "weapon"),
-      personalPower: str(form, "personalPower"),
-      techniques: str(form, "techniques"),
-      object: str(form, "object"),
-      maskControl,
-    },
+    powers,
+    unlockedForms: isMaster
+      ? (powers.zanpakutoStage === "bankai" ? ["shikai", "bankai"] : powers.zanpakutoStage === "shikai" ? ["shikai"] : [])
+      : (previous.unlockedForms ?? []),
     progression: { level, xp },
     racial: { attribute: trait.attribute, bonus: trait.bonus, passive: trait.passive },
   };
@@ -142,6 +164,7 @@ export async function activateBleachTechnique(form: FormData) {
     activeForms: sheet.activeForms ?? [],
     formDurations: sheet.formDurations ?? {},
     conditions: sheet.conditions ?? [],
+    unlockedForms: sheet.unlockedForms ?? [],
   };
   const result = useBleachTechnique(state, techniqueId);
   if (!result.ok) redirect(`/campanha/${campaign}?msg=technique-failed`);

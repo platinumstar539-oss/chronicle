@@ -18,6 +18,7 @@ export type BleachCombatState = {
   activeForms?: string[];
   formDurations?: Record<string, number>;
   conditions?: string[];
+  unlockedForms?: string[];
 };
 export type BleachActionResult =
   | { ok: true; state: BleachCombatState; message: string; roll?: { total: number; success: boolean } }
@@ -31,9 +32,14 @@ const RESOURCE_BY_ORIGIN: Record<BleachOrigin, { name: string; key: string }> = 
 };
 
 const TECHNIQUE_RULES: Record<string, { origins: BleachOrigin[]; conditions?: BleachCondition[]; cost: number; action: string; attribute: string; skill?: string; bonus?: number; defense?: number; duration?: number; unlock?: number }> = {
+  "basic-zanjutsu": { origins: ["shinigami"], cost: 0, action: "principal", attribute: "forca", skill: "zanjutsu" },
+  "shikai-release": { origins: ["shinigami"], cost: 3, action: "rapida", attribute: "controleEspiritual", unlock: 3, duration: 99 },
+  "bankai-release": { origins: ["shinigami"], cost: 6, action: "rapida", attribute: "controleEspiritual", unlock: 8, duration: 99 },
   shunpo: { origins: ["shinigami"], cost: 2, action: "movimento", attribute: "agilidade", skill: "hoho", bonus: 2 },
   "hado-basic": { origins: ["shinigami"], cost: 2, action: "principal", attribute: "controleEspiritual", skill: "kido" },
   bakudo: { origins: ["shinigami"], cost: 3, action: "principal", attribute: "controleEspiritual", skill: "kido", bonus: 2 },
+  "spirit-arrow": { origins: ["quincy"], cost: 1, action: "principal", attribute: "percepcao", skill: "pontaria" },
+  "reishi-construct": { origins: ["quincy"], cost: 3, action: "principal", attribute: "percepcao", skill: "reishi" },
   hirenkyaku: { origins: ["quincy"], cost: 2, action: "movimento", attribute: "agilidade", skill: "reishi", bonus: 2 },
   "blut-vene": { origins: ["quincy"], cost: 2, action: "rapida", attribute: "resistencia", defense: 2 },
   "blut-arterie": { origins: ["quincy"], cost: 2, action: "rapida", attribute: "forca", bonus: 2 },
@@ -70,7 +76,12 @@ export function createBleachCombatState(input: Omit<BleachCombatState, "resource
 export function availableBleachTechniques(state: BleachCombatState) {
   return Object.values(BLEACH_TECHNIQUES).flat().filter((technique) => {
     const rule = TECHNIQUE_RULES[technique.id];
-    return !!rule && rule.origins.includes(state.origin) && (!rule.conditions || (!!state.condition && rule.conditions.includes(state.condition))) && (!rule.unlock || state.level >= rule.unlock);
+    const formUnlocked = technique.id === "shikai-release"
+      ? state.unlockedForms?.includes("shikai")
+      : technique.id === "bankai-release"
+        ? state.unlockedForms?.includes("bankai")
+        : true;
+    return !!rule && !!formUnlocked && rule.origins.includes(state.origin) && (!rule.conditions || (!!state.condition && rule.conditions.includes(state.condition))) && (!rule.unlock || state.level >= rule.unlock);
   });
 }
 
@@ -109,6 +120,8 @@ export function useBleachTechnique(state: BleachCombatState, techniqueId: string
   if (!rule.origins.includes(state.origin)) return { ok: false, state, message: "Esta técnica não pertence à origem do personagem." };
   if (rule.conditions && (!state.condition || !rule.conditions.includes(state.condition))) return { ok: false, state, message: "A condição necessária não está ativa na ficha." };
   if (rule.unlock && state.level < rule.unlock) return { ok: false, state, message: "O personagem ainda não alcançou o marco de progressão desta técnica." };
+  if (techniqueId === "shikai-release" && !state.unlockedForms?.includes("shikai")) return { ok: false, state, message: "Shikai ainda não foi aprovado e desbloqueado pelo Mestre." };
+  if (techniqueId === "bankai-release" && !state.unlockedForms?.includes("bankai")) return { ok: false, state, message: "Bankai ainda não foi aprovado e desbloqueado pelo Mestre." };
   if (state.resource.current < rule.cost) return { ok: false, state, message: "Recurso insuficiente." };
   if (techniqueId === "blut-vene" && state.activeForms?.includes("blut-arterie")) return { ok: false, state, message: "Blut Vene e Blut Arterie não podem ficar ativos ao mesmo tempo." };
   if (techniqueId === "blut-arterie" && state.activeForms?.includes("blut-vene")) return { ok: false, state, message: "Blut Arterie e Blut Vene não podem ficar ativos ao mesmo tempo." };
@@ -122,6 +135,8 @@ export function useBleachTechnique(state: BleachCombatState, techniqueId: string
   }
   const formDurations = { ...(state.formDurations ?? {}) };
   if (techniqueId === "mask") { activeForms.push("vizard-mask"); formDurations["vizard-mask"] = 3; }
+  if (techniqueId === "shikai-release") { activeForms = activeForms.filter((x) => x !== "bankai"); activeForms.push("shikai"); formDurations.shikai = 99; }
+  if (techniqueId === "bankai-release") { activeForms = activeForms.filter((x) => x !== "shikai"); activeForms.push("bankai"); formDurations.bankai = 99; }
   if (techniqueId === "resurreccion") activeForms.push("resurreccion");
   if (techniqueId === "fullbring-manifest") activeForms.push("fullbring-manifested");
 
@@ -129,6 +144,9 @@ export function useBleachTechnique(state: BleachCombatState, techniqueId: string
   if (techniqueId === "regeneration") return { ok: true, state: next, message: "Técnica ativada. Recupere Vitalidade em 1d6 + Resistência (rolagem feita pelo mestre)." };
   if (techniqueId === "fullbring-guard") return { ok: true, state: next, message: "Defesa de Fullbring preparada: reduza 1d6 do próximo dano válido." };
   if (techniqueId === "mask") return { ok: true, state: next, message: "Máscara Vizard ativada por até 3 rodadas. Ao terminar, aplique Exaustão." };
+  if (techniqueId === "shikai-release") return { ok: true, state: next, message: "Shikai liberado. Aplique o efeito pessoal aprovado na ficha." };
+  if (techniqueId === "bankai-release") return { ok: true, state: next, message: "Bankai liberado. Aplique os efeitos e limitações aprovados na ficha." };
+  if (techniqueId === "reishi-construct") return { ok: true, state: next, message: "Construto de Reishi criado; registre a forma e sua resistência com o Mestre." };
   if (techniqueId === "resurreccion") return { ok: true, state: next, message: "Resurrección ativada. Use os efeitos pessoais aprovados na ficha." };
   if (["blut-vene", "hierro"].includes(techniqueId)) return { ok: true, state: next, message: "Defesa ativada; recebe +2 Defesa até o início do próximo turno." };
   if (techniqueId === "blut-arterie") return { ok: true, state: next, message: "Blut Arterie ativado; o próximo ataque Quincy recebe +2 dano." };

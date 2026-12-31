@@ -199,9 +199,11 @@ export const BLEACH_TECHNIQUES = {
     {id:"hado-basic",name:"Hadō",cost:2,action:"Principal",effect:"Ataque espiritual à distância; dano 1d8 + Controle Espiritual."},
     {id:"bakudo",name:"Bakudō",cost:3,action:"Principal",effect:"Alvo faz teste resistido; em falha fica Imobilizado até o fim do próximo turno."},
     {id:"shikai-release",name:"Liberar Shikai",cost:3,action:"Rápida",effect:"Ativa o efeito pessoal da Zanpakutō por uma cena; requer Shikai desbloqueado."},
+    {id:"bankai-release",name:"Liberar Bankai",cost:6,action:"Rápida",effect:"Ativa o Bankai por uma cena; requer Bankai conquistado e aprovado pelo Mestre."},
   ],
   quincy: [
     {id:"spirit-arrow",name:"Heilig Pfeil",cost:1,action:"Principal",effect:"Ataque à distância; dano 1d8 + Percepção."},
+    {id:"reishi-construct",name:"Construto de Reishi",cost:3,action:"Principal",effect:"Cria uma ferramenta ou barreira simples por uma cena; resistência e limites definidos pelo Mestre."},
     {id:"hirenkyaku",name:"Hirenkyaku",cost:2,action:"Movimento",effect:"Desloca-se até 12 m e recebe +2 Defesa até o próximo turno."},
     {id:"blut-vene",name:"Blut Vene",cost:2,action:"Rápida",effect:"Recebe +2 Defesa até o próximo turno; não pode manter Blut Arterie simultaneamente."},
     {id:"blut-arterie",name:"Blut Arterie",cost:2,action:"Rápida",effect:"Próximo ataque Quincy causa +2 dano; encerra Blut Vene."},
@@ -238,4 +240,53 @@ export const BLEACH_MASTER_GUIDE = [
   "A classificação Hollow e a condição Arrancar não são uma escada automática; exija justificativa narrativa.",
   "Para encontros, compare função e recursos dos personagens, não apenas nível: controlador, atacante, defensor, suporte e especialista.",
   "Personagens canônicos devem ser ajustados à época da campanha; não misture versões de arcos diferentes na mesma ficha.",
+] as const;
+
+export const BLEACH_ORIGIN_PROGRESSION = {
+  shinigami: [
+    "Academia: fundamentos de Zanjutsu, Hakuda, Hohō, Kidō e teoria espiritual.",
+    "Shinigami sem assento: patrulhas e missões supervisionadas; Zanpakutō selada.",
+    "Oficial de assento: especialização e liderança de pequenas equipes.",
+    "Tenente: coordenação de operações; técnicas avançadas e responsabilidade de divisão.",
+    "Capitão: nomeação institucional e domínio excepcional; Bankai é comum, mas não requisito universal absoluto."
+  ],
+  quincy: [
+    "Despertar: percepção e coleta de Reishi; formação de arma espiritual.",
+    "Treinado: Heilig Pfeil, construtos e Hirenkyaku.",
+    "Domínio de Blut: Vene e Arterie são alternados, nunca simultâneos.",
+    "Schrift: poder individual concedido por evento narrativo específico, não seleção livre.",
+    "Vollständig: transformação rara que exige domínio, condição e aprovação do Mestre."
+  ],
+  hollow: [
+    "Hollow comum: máscara, instinto, Cero inicial ou característica individual conforme conceito.",
+    "Menos Gillian: massa coletiva e identidade instável; não é destino obrigatório.",
+    "Adjuchas: identidade individual mais forte e evolução predatória; requer marco narrativo.",
+    "Vasto Lorde: classificação excepcional, não recompensa automática por XP.",
+    "Arrancar: ramificação por ruptura da máscara; ganha Zanpakutō/Resurrección e não precisa percorrer todas as classificações."
+  ],
+  fullbringer: [
+    "Vínculo: escolha de objeto significativo e explique a ligação espiritual.",
+    "Despertar: primeira manifestação limitada, com efeito e condição claros.",
+    "Controle: melhora precisão, alcance ou consistência; escolha uma melhoria por marco.",
+    "Domínio: aplicações derivadas do mesmo conceito, mantendo limites e contrajogo."
+  ],
+  vizard: [
+    "Hollowficação: evento narrativo e sobrevivência ao processo; não é opção inicial automática.",
+    "Máscara instável: duração curta, custo de Reiryoku e Exaustão ao terminar.",
+    "Controle: aumenta duração ou reduz penalidade, uma melhoria por marco.",
+    "Domínio: técnicas Hollow compatíveis com a Zanpakutō e identidade do personagem."
+  ]
+} as const;
+
+export const BLEACH_ADVANCED_TECHNIQUE_GUIDE = [
+  {name:"Cero",path:"Hollow/Arrancar/Vizard",effect:"Disparo concentrado de energia espiritual; ataque direto, linha de visão e custo elevado."},
+  {name:"Bala",path:"Hollow/Arrancar",effect:"Disparo rápido de menor impacto; pode ser usado para pressionar ou interromper."},
+  {name:"Hierro",path:"Hollow/Arrancar",effect:"Reforço defensivo passivo; não concede imunidade e pode ser superado por ataques superiores."},
+  {name:"Sonído",path:"Hollow/Arrancar",effect:"Deslocamento explosivo; não atravessa selos ou barreiras."},
+  {name:"Pesquisa",path:"Hollow/Arrancar",effect:"Leitura geral de presenças espirituais; não revela automaticamente identidade ou ficha."},
+  {name:"Garganta",path:"Arrancar/Hollow",effect:"Travessia entre espaços por abertura espiritual; requer condições de cenário e autorização do Mestre."},
+  {name:"Heilig Pfeil",path:"Quincy",effect:"Projétil de Reishi com precisão e alcance definidos pela perícia e equipamento."},
+  {name:"Blut Vene / Arterie",path:"Quincy",effect:"Defesa ou ataque reforçado; alternância exclusiva, sem acumular."},
+  {name:"Fullbring",path:"Fullbringer",effect:"Manipula a alma de um objeto ligado ao usuário; não permite qualquer efeito sem relação com o vínculo."},
+  {name:"Kaidō",path:"Shinigami",effect:"Estabilização e cura gradual; não apaga sequelas automaticamente."}
 ] as const;
