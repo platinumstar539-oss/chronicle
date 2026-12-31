@@ -65,6 +65,9 @@ export async function saveBleachCharacter(form: FormData) {
     (conditionValue === "vizard" && origin === "shinigami") ||
     (conditionValue === "arrancar" && origin === "hollow");
   if (!validCondition) redirect(`/campanha/${campaign}?msg=invalid`);
+  if (!isMaster && ["vizard", "arrancar"].includes(conditionValue) && previous.condition !== conditionValue) {
+    redirect(`/campanha/${campaign}?msg=forbidden`);
+  }
 
   const attributes = applyBleachRacialTrait(origin, baseAttributes);
   const level = isMaster
