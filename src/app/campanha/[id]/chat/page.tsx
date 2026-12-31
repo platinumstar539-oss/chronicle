@@ -1,12 +1,13 @@
+import { requireCampaignManager } from "@/lib/campaign-access";
 import { Refresh } from "@/components/refresh";
-import { createClient } from "@/lib/supabase/server";
 import { sendMessage } from "../../../combat-actions";
 const channels: Record<string, string> = { geral: "Geral", historia: "História", avisos: "Avisos", duvidas: "Dúvidas", planejamento: "Planejamento", offtopic: "Off-topic" };
 export default async function Chat({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ canal?: string }> }) {
   const { canal } = await searchParams;
   const channel = canal && canal in channels ? canal : "geral";
   const { id } = await params;
-  const { data } = await (await createClient()).from("messages").select().eq("campaign_id", id).eq("channel", channel).order("id", { ascending: false }).limit(50);
+  const db = await requireCampaignManager(id);
+  const { data } = await db.from("messages").select().eq("campaign_id", id).eq("channel", channel).order("id", { ascending: false }).limit(50);
   return (
     <main className="mx-auto max-w-3xl px-6 py-8">
       <Refresh />
