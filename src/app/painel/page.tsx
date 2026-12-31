@@ -10,9 +10,13 @@ export default async function Panel() {
   const db = await createClient();
   const { data: { user } } = await db.auth.getUser();
   if (!user) redirect("/entrar");
-  const { data: admin } = await db.rpc("is_admin");
-  const { data: invites } = admin ? await db.from("invitations").select().is("used_at", null).order("expires_at") : { data: [] };
-  const { data: campaigns } = await db.from("campaigns").select("id,name,universe_id").order("name");
+  const [{ data: admin }, { data: campaigns }] = await Promise.all([
+    db.rpc("is_admin"),
+    db.from("campaigns").select("id,name,universe_id").order("name"),
+  ]);
+  const { data: invites } = admin
+    ? await db.from("invitations").select("code,expires_at").is("used_at", null).order("expires_at")
+    : { data: [] };
   const host = (await headers()).get("host") ?? "";
   const origin = `${host.startsWith("localhost") ? "http" : "https"}://${host}`;
   return <main className="mx-auto max-w-4xl px-6 py-10">

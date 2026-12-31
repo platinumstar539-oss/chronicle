@@ -4,8 +4,10 @@ import { themes } from "@/universes/themes";
 export default async function CampaignLayout({ children, params }: { children: React.ReactNode; params: Promise<{ id: string }> }) {
   const { id } = await params;
   const db = await createClient();
-  const { data: c } = await db.from("campaigns").select("theme,owner_id,universe_id").eq("id", id).maybeSingle();
-  const { data: { user } } = await db.auth.getUser();
+  const [{ data: c }, { data: { user } }] = await Promise.all([
+    db.from("campaigns").select("theme,owner_id,universe_id").eq("id", id).maybeSingle(),
+    db.auth.getUser(),
+  ]);
   const { data: member } = await db.from("campaign_members").select("role").eq("campaign_id",id).eq("user_id",user?.id??"").maybeSingle();
   const theme = themes[c?.theme ?? ""] ?? themes.vermelho;
   const gm = member?.role === "owner" || member?.role === "master";
