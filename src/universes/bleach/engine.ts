@@ -18,6 +18,7 @@ export type BleachCombatState = {
   activeForms?: string[];
   formDurations?: Record<string, number>;
   conditions?: string[];
+  unlockedForms?: string[];
 };
 export type BleachActionResult =
   | { ok: true; state: BleachCombatState; message: string; roll?: { total: number; success: boolean } }
