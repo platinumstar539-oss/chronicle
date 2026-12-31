@@ -2,6 +2,7 @@ import { art } from "@/components/art";
 import { GalleryImageUpload } from "@/components/gallery-image-upload";
 import { createClient } from "@/lib/supabase/server";
 import { BLEACH_CHARACTERS } from "@/universes/bleach/characters";
+import { BLEACH_CANON_ABILITIES } from "@/universes/bleach/canon-abilities";
 import { BLEACH_SKILLS } from "@/universes/bleach/rules";
 
 const originLabels: Record<string, string> = {
@@ -88,10 +89,21 @@ export default async function BleachCharactersPage() {
                 <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
                   {character.signature.map((item) => <li key={item}>{item}</li>)}
                 </ul>
-                <h3 className="mt-4 font-semibold">Técnicas e habilidades</h3>
+                <h3 className="mt-4 font-semibold">Técnicas e habilidades — resumo da ficha</h3>
                 <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
                   {character.techniques.map((item) => <li key={item}>{item}</li>)}
                 </ul>
+                <section className="mt-5 border-t border-muted pt-4">
+                  <h3 className="font-semibold">Catálogo canônico de habilidades</h3>
+                  <p className="mt-1 text-xs text-muted">Separado da adaptação mecânica. A cronologia indica quando a habilidade aparece; conteúdo de romances oficiais está identificado à parte.</p>
+                  <div className="mt-3 space-y-3">
+                    {(BLEACH_CANON_ABILITIES[character.id] ?? []).map((ability) => <div key={ability.name} className="border-l-2 border-accent/70 pl-3">
+                      <div className="flex flex-wrap items-center gap-2"><b className="text-sm">{ability.name}</b><span className="text-[10px] uppercase tracking-wider text-muted">{ability.status==="demonstrada"?"Demonstrada":ability.status==="confirmada_sem_demonstração"?"Confirmada, ainda não demonstrada":"Não confirmada"}</span></div>
+                      <p className="mt-1 text-sm text-muted">{ability.description}</p>
+                      <p className="mt-1 text-xs text-muted">Cronologia: {ability.chronology} · Fonte: {ability.source}</p>
+                    </div>)}
+                  </div>
+                </section>
                 <h3 className="mt-5 font-semibold">Perícias</h3>
                 <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
                   {BLEACH_SKILLS.map(([key, label]) => (
