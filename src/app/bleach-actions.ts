@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { BLEACH_ATTRIBUTES, BLEACH_RACIAL_TRAIT_BY_ORIGIN, BLEACH_SKILLS, type BleachOrigin } from "@/universes/bleach/rules";
-import { applyBleachRacialTrait, normalizeBleachResource } from "@/universes/bleach/engine";
+import { applyBleachRacialTrait, normalizeBleachResource, useBleachTechnique } from "@/universes/bleach/engine";
 
 const str = (f: FormData, key: string) => String(f.get(key) ?? "").trim();
 const num = (f: FormData, key: string, fallback = 0) => {
@@ -104,4 +104,60 @@ export async function saveBleachCharacter(form: FormData) {
   if (result.error) console.error("Bleach sheet save:", result.error.message);
   revalidatePath(`/campanha/${campaign}`);
   redirect(`/campanha/${campaign}?msg=${result.error ? "failed" : "saved"}`);
+}
+
+export async function activateBleachTechnique(form: FormData) {
+  const campaign = str(form, "campaign");
+  const characterId = str(form, "character");
+  const techniqueId = str(form, "technique");
+  const db = await createClient();
+  const { data: { user } } = await db.auth.getUser();
+  if (!user) redirect("/entrar");
+
+  const { data: member } = await db.from("campaign_members")
+    .select("role").eq("campaign_id", campaign).eq("user_id", user.id).maybeSingle();
+  if (!member || member.role === "observer") redirect("/painel");
+  const isMaster = member.role === "owner" || member.role === "master";
+
+  const { data: character } = await db.from("characters")
+    .select("id,owner_id,campaign_id,sheet")
+    .eq("id", characterId).eq("campaign_id", campaign).maybeSingle();
+  if (!character || (!isMaster && character.owner_id !== user.id)) {
+    redirect(`/campanha/${campaign}?msg=forbidden`);
+  }
+
+  const sheet = character.sheet ?? {};
+  if (sheet.system !== "bleach" || !["shinigami", "quincy", "human", "hollow"].includes(sheet.origin)) {
+    redirect(`/campanha/${campaign}?msg=invalid`);
+  }
+
+  const state = {
+    origin: sheet.origin,
+    condition: sheet.condition ?? "",
+    attributes: sheet.attributes ?? {},
+    skills: sheet.skills ?? {},
+    resource: sheet.resource ?? { name: "Reiryoku", current: 0, max: 0 },
+    level: sheet.progression?.level ?? 1,
+    xp: sheet.progression?.xp ?? 0,
+    activeForms: sheet.activeForms ?? [],
+    conditions: sheet.conditions ?? [],
+  };
+  const result = useBleachTechnique(state, techniqueId);
+  if (!result.ok) redirect(`/campanha/${campaign}?msg=technique-failed`);
+
+  const updatedSheet = {
+    ...sheet,
+    resource: result.state.resource,
+    activeForms: result.state.activeForms,
+    conditions: result.state.conditions,
+    lastTechnique: { id: techniqueId, usedAt: new Date().toISOString(), message: result.message },
+  };
+  const { error } = await db.from("characters").update({ sheet: updatedSheet })
+    .eq("id", characterId).eq("campaign_id", campaign);
+  if (error) {
+    console.error("Bleach technique:", error.message);
+    redirect(`/campanha/${campaign}?msg=failed`);
+  }
+  revalidatePath(`/campanha/${campaign}`);
+  redirect(`/campanha/${campaign}?msg=technique-used`);
 }
