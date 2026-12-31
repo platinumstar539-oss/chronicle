@@ -148,3 +148,46 @@ export const BLEACH_RULES_NOTES = [
   "Subtipos e transformações exigem condições narrativas e aprovação do mestre.",
   "Personagens híbridos ou com múltiplas origens devem ser tratados como exceções narrativas, não como opção padrão de criação.",
 ] as const;
+
+
+/* Chronicle Bleach RPG — regras jogáveis iniciais. Valores são adaptação de mesa, não números do cânone. */
+export const BLEACH_RACE_RULES = {
+  shinigami: { resource: "Reiryoku", recovery: "Recupera 1d6 + Controle Espiritual ao fim de uma cena segura; pausa completa restaura o total.", combat: "Versátil: alterna Zanpakutō, Kidō, Hakuda e Hohō.", techniques: ["Zanjutsu","Hakuda","Hohō","Kidō","Zanpakutō"], progression: ["Forma selada","Shikai","Bankai"] },
+  quincy: { resource: "Reishi", recovery: "Recupera 1d6 + Percepção quando há Reishi acessível; em ambiente pobre, recuperação é reduzida.", combat: "Constrói armas e projéteis; escolhe Blut Vene defensivo ou Blut Arterie ofensivo, nunca ambos.", techniques: ["Arma espiritual","Hirenkyaku","Blut Vene","Blut Arterie","Técnica pessoal"], progression: ["Manipulação básica","Técnicas avançadas","Schrift concedida pela história","Vollständig excepcional"] },
+  human: { resource: "Foco", recovery: "Recupera 1d6 + Intelecto após pausa curta; poderes despertos podem alterar o método.", combat: "Sem pacote sobrenatural automático; usa perícias, equipamento e poderes despertos aprovados.", techniques: ["Percepção espiritual","Treinamento","Equipamento","Poder desperto"], progression: ["Despertar espiritual","Treinamento","Desenvolvimento individual"] },
+  hollow: { resource: "Instinto", recovery: "Recupera 1d6 + Resistência ao absorver energia de fonte válida ou após repouso seguro.", combat: "Predatório: combina força, Hierro, Sonído, Cero e características individuais.", techniques: ["Cero","Hierro","Sonído","Regeneração (quando apropriada)","Poder individual"], progression: ["Hollow","Menos (Gillian, Adjuchas ou Vasto Lorde)","Arrancar como ramificação"] },
+} as const;
+
+export const BLEACH_CONDITIONS = [
+  { id: "fullbringer", label: "Fullbringer", base: "human", description: "Humano com Fullbring: vínculo com um objeto significativo e manifestação de sua alma." },
+  { id: "vizard", label: "Vizard", base: "shinigami", description: "Shinigami que manifesta poderes Hollow; máscara temporária com custo e risco narrativo." },
+  { id: "arrancar", label: "Arrancar", base: "hollow", description: "Hollow que rompeu parte da máscara e adquiriu características semelhantes às de Shinigami." },
+] as const;
+
+export const BLEACH_SUBSYSTEMS = {
+  shinigami: { name: "Caminho Shinigami", tracks: ["Zanjutsu","Hakuda","Hohō","Kidō","Zanpakutō"], release: [{name:"Forma selada",cost:0},{name:"Shikai",cost:3},{name:"Bankai",cost:6}], kido: "Kidō divide-se em Hadō (ataque), Bakudō (contenção/utilidade) e Kaidō (cura). Cada feitiço registra efeito, alcance, duração e custo." },
+  quincy: { name: "Caminho Quincy", tracks: ["Reishi","Arma espiritual","Hirenkyaku","Blut","Técnica pessoal"], blut: "Ative Blut Vene ou Blut Arterie como ação rápida, pagando 2 Reishi; Vene concede +2 Defesa; Arterie concede +2 dano em um ataque Quincy. Não acumulam.", schrift: "Schrift não é escolha genérica: exige concessão narrativa e poder individual aprovado.", vollstandig: "Vollständig custa 6 Reishi para ativar e 2 por rodada; efeitos definidos na ficha." },
+  fullbringer: { name: "Fullbring", tracks: ["Objeto de vínculo","Despertar","Manifestação","Domínio"], rules: "Escolha um objeto significativo. Poder deriva do vínculo e registra efeito, alcance, duração, custo, condição e limite. Efeitos amplos exigem custos e restrições proporcionais." },
+  hollow: { name: "Hollow e Arrancar", tracks: ["Classe","Máscara","Cero","Hierro","Sonído","Poder individual"], rules: "Menos é uma classe; Gillian, Adjuchas e Vasto Lorde são classificações, não degraus garantidos. Arrancar é ramificação. Resurrección custa 5 Instinto e dura uma cena." },
+  vizard: { name: "Hollowficação Vizard", tracks: ["Controle da máscara","Duração","Técnicas Hollow"], rules: "Ativar máscara custa 3 Reiryoku e ação rápida. Enquanto ativa, recebe +2 em um teste ofensivo ou defensivo por rodada; dura até 3 rodadas inicialmente. Ao terminar, recebe 1 nível de Exaustão." },
+} as const;
+
+export const BLEACH_COMBAT = {
+  test: "Teste = d20 + atributo + perícia aplicável contra CD ou Defesa.",
+  initiative: "Iniciativa = d20 + Agilidade + Percepção.",
+  turn: "Por turno: 1 ação principal, 1 movimento, 1 ação rápida e 1 reação por rodada.",
+  defense: "Defesa = 10 + Agilidade + bônus. Uma reação defensiva concede +2 contra um ataque.",
+  resources: "Recurso máximo = 10 + (atributo-chave × 3) + nível. A raça define recurso e recuperação.",
+  damage: "Ataque simples: 1d6 + atributo aplicável. Técnica: 1d8 + atributo-chave, custo 2; área, controle ou duração elevam o custo.",
+  conditions: ["Exposto: -2 Defesa até o próximo turno","Atordoado: perde ação rápida","Imobilizado: não pode usar movimento","Desorientado: -2 Percepção","Exausto: -2 em testes físicos"],
+} as const;
+
+export const BLEACH_ADVANCEMENT = [
+  {level:1,xp:0,reward:"Criação; passiva racial; técnica inicial"},{level:2,xp:100,reward:"Nova técnica ou +1 perícia"},{level:3,xp:250,reward:"Aprimorar técnica ou recurso"},{level:4,xp:450,reward:"Marco de origem; nova técnica"},{level:5,xp:700,reward:"Aprimoramento de atributo"},{level:6,xp:1000,reward:"Marco avançado; transformação elegível"},{level:7,xp:1400,reward:"Nova técnica e especialização"},{level:8,xp:1900,reward:"Marco maior; aprimoramento de técnica"},{level:9,xp:2500,reward:"Aprimoramento de atributo"},{level:10,xp:3200,reward:"Domínio lendário; transformação excepcional"},
+] as const;
+
+export const BLEACH_SKILLS = [
+  ["zanjutsu","Zanjutsu"],["hakuda","Hakuda"],["hoho","Hohō"],["kido","Kidō"],["reishi","Manipulação de Reishi"],["pontaria","Pontaria"],["furtividade","Furtividade"],["percepcaoEspiritual","Percepção espiritual"],["investigacao","Investigação"],["controle","Controle espiritual"],["atletismo","Atletismo"],["persuasao","Persuasão"],
+] as const;
+
+export const BLEACH_DEFAULT_ATTRIBUTES: BleachAttributes = { forca:1,agilidade:1,resistencia:1,percepcao:1,intelecto:1,controleEspiritual:1,presenca:1 };
