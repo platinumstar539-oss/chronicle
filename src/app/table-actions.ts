@@ -12,7 +12,7 @@ export async function roll(f:FormData){
  const tired=fighters?.some(c=>c.name.toLowerCase()===who.toLowerCase()&&c.conditions.toLowerCase().includes("cansado"));
  if(tired&&f.has("physical")){modifier-=2;who+=" (Cansado -2)";}
  const character=text(f,"character")||null;
- const {error}=await db.rpc("roll_dice_for_character",{c:text(f,"campaign"),sides:Number(f.get("sides")),modifier,who,character});
+ const {error}=await db.rpc("roll_dice_for_character",{c:text(f,"campaign"),sides:Number(f.get("sides")),modifier,who,character_id_input:character});
  done(f,"mesa",error);
 }
 export async function addEntry(f:FormData){done(f,"diario",(await(await createClient()).from("entries").insert({campaign_id:text(f,"campaign"),kind:text(f,"kind"),title:text(f,"title"),body:text(f,"body"),secret:f.has("secret")})).error);}
