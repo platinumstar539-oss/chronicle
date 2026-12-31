@@ -10,6 +10,7 @@ import { DeleteSheet } from "@/components/delete-sheet";
 import { CharacterImageUpload } from "@/components/character-image-upload";
 import { Sheet,type Character } from "./ficha";
 import { BleachCampaign } from "./bleach";
+import { CampaignHeader } from "./campaign-header";
 export default async function Campaign({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{msg?:string}>}) {
  const locale=toLocale((await cookies()).get("locale")?.value),t=dictionaries[locale];const {id}=await params;const {msg}=await searchParams;
  const db=await createClient();const {data:{user}}=await db.auth.getUser();if(!user)redirect("/entrar");
@@ -20,9 +21,9 @@ export default async function Campaign({params,searchParams}:{params:Promise<{id
  const {data:characters}=await db.from("characters").select().eq("campaign_id",id).order("name");const gm=me.role==="owner"||me.role==="master";
  if(campaign.universe_id!=="gachiakuta")return <FreeCampaign id={id} name={campaign.name} owner={me.role==="owner"} gm={gm} userId={user.id} canCreate={me.role!=="observer"} msg={msg}/>;
  const message=msg==="added"?t.added:msg==="noAccount"?t.noAccount:msg==="invalid"?t.invalidSheet:msg==="saved"?t.saved:msg==="failed"?t.failed:msg==="forbidden"?"Você não tem permissão para editar esta ficha.":null;
- return <main className="mx-auto max-w-2xl px-6 py-10"><a href="/painel" className="underline">{t.panel}</a><h1 className="mt-6 font-display text-5xl">{campaign.name}</h1>
- {message&&<p role="status" className="mt-3 border-l-4 border-accent p-3">{message}</p>}
- {me.role==="owner"&&<form action={addMember} className="mt-6 flex flex-wrap gap-2"><input type="hidden" name="campaign" value={id}/><input name="email" type="email" required aria-label={t.addPlayer} placeholder={t.addPlayer} className="border border-muted bg-bg p-2"/><button className="underline">{t.addPlayer}</button></form>}
+ return <main className="mx-auto max-w-5xl px-6 py-10"><a href="/painel" className="mb-5 inline-block text-sm text-muted underline">{t.panel}</a>
+ <CampaignHeader name={campaign.name} universe="gachiakuta" actions={[{href:`/campanha/${id}/combate`,label:"Combate",detail:"Encontros, turnos e combatentes"},{href:`/campanha/${id}/membros`,label:"Participantes",detail:"Membros e permissões da campanha"}]}>{me.role==="owner"?<form action={addMember} className="flex flex-col gap-3 sm:flex-row sm:items-center"><input type="hidden" name="campaign" value={id}/><label className="min-w-0 flex-1 text-sm text-muted">{t.addPlayer}<input name="email" type="email" required placeholder="nome@exemplo.com" className="mt-1 block w-full"/></label><button className="min-h-10 border border-accent px-4 py-2 font-semibold hover:bg-accent hover:text-black">+ {t.addPlayer}</button></form>:<p className="text-sm text-muted">Convites são gerenciados pelo responsável da campanha.</p>}</CampaignHeader>
+ {message&&<p role="status" className="card mb-5">{message}</p>}
  {(characters as Character[]|null)?.map(c=><details key={c.id} className="mt-6 border-l-4 border-accent pl-3">
   <summary className="flex cursor-pointer items-center gap-3 py-2 text-xl">{c.image_url?<img src={c.image_url} alt="" className="h-12 w-12 rounded object-cover"/>:<span className="grid h-12 w-12 place-items-center border border-muted text-xs text-muted">Sem imagem</span>}<span>{c.name}<small className="block text-sm text-muted">{c.approved?t.approved:t.pending}</small></span></summary>
   {(c.owner_id===user.id||gm)&&<CharacterImageUpload campaignId={id} characterId={c.id} initialUrl={c.image_url}/>}
