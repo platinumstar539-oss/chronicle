@@ -4,7 +4,7 @@ import { dictionaries, toLocale } from "@/i18n";
 import { createClient } from "@/lib/supabase/server";
 import { AnimeCampaignCover } from "@/components/anime-campaigns";
 import { createCampaign } from "../campaign-actions";
-import { createInvite, logout, revokeInvite } from "../auth-actions";
+import { createInvite, revokeInvite } from "../auth-actions";
 export default async function Panel() {
   const t = dictionaries[toLocale((await cookies()).get("locale")?.value)];
   const db = await createClient();
