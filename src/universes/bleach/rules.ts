@@ -1,0 +1,89 @@
+/**
+ * Bleach — estrutura inicial de referência para fichas e progressão.
+ * Os dados separam conceitos do cânone de trilhas opcionais de jogo.
+ * Não representam uma escala universal de poder.
+ */
+
+export const BLEACH_ORIGINS = [
+  { id: "shinigami", label: "Shinigami", description: "Almas com poderes espirituais que atuam como ceifadores e protetores do equilíbrio entre mundos." },
+  { id: "quincy", label: "Quincy", description: "Humanos espiritualmente conscientes que manipulam partículas espirituais (reishi)." },
+  { id: "hollow", label: "Hollow", description: "Almas que perderam o coração e se tornaram espíritos predatórios; possuem caminhos evolutivos próprios." },
+  { id: "fullbringer", label: "Fullbringer", description: "Humanos capazes de manifestar Fullbring por meio de sua ligação com objetos e matéria." },
+  { id: "human", label: "Humano espiritualmente desperto", description: "Humano com percepção ou capacidades espirituais; não equivale automaticamente a uma das origens acima." },
+] as const;
+
+export type BleachOrigin = typeof BLEACH_ORIGINS[number]["id"];
+
+export const SHINIGAMI_PATHS = [
+  { id: "academy", label: "Academia", kind: "formacao" },
+  { id: "unseated", label: "Oficial não-raso", kind: "posto" },
+  { id: "seated", label: "Oficial de assento", kind: "posto" },
+  { id: "lieutenant", label: "Tenente", kind: "posto" },
+  { id: "captain", label: "Capitão", kind: "posto" },
+] as const;
+
+export const HOLLOW_PATHS = [
+  { id: "hollow", label: "Hollow", tier: 0 },
+  { id: " menos", label: "Menos Grande", tier: 1 },
+  { id: "gillian", label: "Gillian", tier: 2 },
+  { id: "adjuchas", label: "Adjuchas", tier: 3 },
+  { id: "vastolorde", label: "Vasto Lorde", tier: 4 },
+  { id: "arrancar", label: "Arrancar", tier: 5 },
+] as const;
+
+/** Menos é a classe abrangente; Gillian, Adjuchas e Vasto Lorde são estágios/tipos. */
+export const HOLLOW_EVOLUTION_NOTES = [
+  "Nem todo Hollow alcança a classe Menos.",
+  "A progressão dentro dos Menos não é garantida nem automática.",
+  "Arrancar descreve Hollows que romperam parte de sua máscara e adquiriram características semelhantes às de Shinigami; não é simplesmente o próximo estágio obrigatório de todo Hollow.",
+] as const;
+
+export const SHINIGAMI_ABILITIES = [
+  { id: "zanjutsu", label: "Zanjutsu", group: "combate" },
+  { id: "hoho", label: "Hohō", group: "movimento" },
+  { id: "hakuda", label: "Hakuda", group: "combate" },
+  { id: "kido", label: "Kidō", group: "tecnica" },
+  { id: "zanpakuto", label: "Zanpakutō", group: "poder" },
+] as const;
+
+export const ZANPAKUTO_STAGES = [
+  { id: "sealed", label: "Forma selada" },
+  { id: "shikai", label: "Shikai", requirement: "Despertar e estabelecer comunicação com o espírito da Zanpakutō." },
+  { id: "bankai", label: "Bankai", requirement: "Conquistar e dominar a materialização/subjugação do espírito; marco raro e avançado." },
+] as const;
+
+export const QUINCY_ABILITIES = [
+  { id: "reishi", label: "Manipulação de Reishi" },
+  { id: "bogen", label: "Armas espirituais de Reishi" },
+  { id: "blut", label: "Blut" },
+  { id: "hirenkyaku", label: "Hirenkyaku" },
+  { id: "schrift", label: "Schrift (poder individual)" },
+  { id: "vollstandig", label: "Vollständig (forma avançada)" },
+] as const;
+
+export const FULLBRING_STAGES = [
+  { id: "awakening", label: "Despertar" },
+  { id: "control", label: "Controle" },
+  { id: "mastery", label: "Domínio" },
+] as const;
+
+export const BLEACH_ATTRIBUTES = [
+  "forca", "agilidade", "resistencia", "percepcao",
+  "intelecto", "controleEspiritual", "presenca",
+] as const;
+export type BleachAttribute = typeof BLEACH_ATTRIBUTES[number];
+export type BleachAttributes = Record<BleachAttribute, number>;
+
+export const BLEACH_COMBAT_RESOURCES = {
+  spiritualPower: "Poder espiritual",
+  spiritualControl: "Controle espiritual",
+  vitality: "Vitalidade",
+} as const;
+
+export const BLEACH_RULES_NOTES = [
+  "As origens têm recursos, aptidões e progressões próprias; não compartilham uma árvore universal.",
+  "Cargos da Soul Society são posições institucionais, não níveis automáticos de força.",
+  "Schrift é um poder individual concedido/despertado, não uma lista de classes Quincy intercambiáveis.",
+  "Subtipos e transformações exigem condições narrativas e aprovação do mestre.",
+  "Personagens híbridos ou com múltiplas origens devem ser tratados como exceções narrativas, não como opção padrão de criação.",
+] as const;
