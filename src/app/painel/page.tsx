@@ -20,7 +20,7 @@ export default async function Panel() {
     <section className="mt-8"><h2 className="font-display text-3xl">{t.campaigns}</h2>
       {campaigns?.map(c=><a key={c.id} href={`/campanha/${c.id}`} className="mt-2 block underline">{c.name}</a>)}
       <form action={createCampaign} className="mt-3 flex flex-wrap gap-2"><input name="name" required maxLength={80} aria-label={t.name} placeholder={t.name} className="border border-muted bg-bg p-2"/>
-        <select name="universe" aria-label="Sistema"><option value="gachiakuta">Gachiakuta</option><option value="hunter-x-hunter">Hunter × Hunter</option><option value="livre">Sistema livre</option></select>
+        <select name="universe" aria-label="Sistema"><option value="gachiakuta">Gachiakuta</option><option value="hunter-x-hunter">Hunter × Hunter</option><option value="bleach">Bleach</option><option value="livre">Sistema livre</option></select>
         <button className="bg-ink px-4 py-2 font-semibold text-bg">{t.createCampaign}</button></form>
     </section>
     {admin&&<section className="mt-8"><h2 className="font-display text-3xl">{t.invites}</h2><form action={createInvite}><button className="mt-3 bg-ink px-4 py-2 font-semibold text-bg">{t.createInvite}</button></form>
