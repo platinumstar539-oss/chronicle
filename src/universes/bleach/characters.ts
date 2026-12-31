@@ -32,6 +32,7 @@ export type BleachCharacter = {
   profile: string;
   signature: string[];
   techniques: string[];
+  skills: Record<string, number>;
   campaignUse: string;
 };
 
@@ -44,6 +45,7 @@ export const BLEACH_CHARACTERS: BleachCharacter[] = [
     profile: "Reservada e determinada. Sua Zanpakutō manipula temperaturas extremamente baixas, exigindo controle e precisão.",
     signature: ["Sode no Shirayuki", "Controle de temperatura", "Técnicas de congelamento"],
     techniques: ["Zanjutsu", "Kidō", "Hohō", "Shikai: Sode no Shirayuki", "Bankai: Hakka no Togame"],
+    skills: {"zanjutsu":13,"hakuda":8,"hoho":12,"kido":15,"reishi":8,"pontaria":9,"furtividade":10,"percepcaoEspiritual":15,"investigacao":11,"controle":16,"atletismo":9,"persuasao":10},
     campaignUse: "Aliada, contato da Soul Society ou personagem de missão."
   },
   {
@@ -54,6 +56,7 @@ export const BLEACH_CHARACTERS: BleachCharacter[] = [
     profile: "Impulsivo e competitivo, mas profundamente leal. Seu estilo combina alcance, força e pressão contínua.",
     signature: ["Zabimaru", "Combate de médio alcance", "Grande força física"],
     techniques: ["Zanjutsu", "Hohō", "Shikai: Zabimaru", "Bankai: Sōō Zabimaru"],
+    skills: {"zanjutsu":17,"hakuda":14,"hoho":12,"kido":7,"reishi":8,"pontaria":10,"furtividade":8,"percepcaoEspiritual":12,"investigacao":8,"controle":15,"atletismo":16,"persuasao":10},
     campaignUse: "Aliado, rival ou representante de uma divisão."
   },
   {
@@ -64,6 +67,7 @@ export const BLEACH_CHARACTERS: BleachCharacter[] = [
     profile: "Inteligente, orgulhoso e metódico. Combina precisão, análise e técnicas Quincy de alto nível.",
     signature: ["Manipulação de Reishi", "Precisão excepcional", "Antítese (The Antithesis)"],
     techniques: ["Arco espiritual", "Hirenkyaku", "Blut", "Schrift: A — The Antithesis"],
+    skills: {"zanjutsu":6,"hakuda":7,"hoho":14,"kido":9,"reishi":19,"pontaria":20,"furtividade":12,"percepcaoEspiritual":18,"investigacao":17,"controle":18,"atletismo":10,"persuasao":11},
     campaignUse: "Aliado Quincy, rival ideológico ou antagonista estratégico."
   },
   {
@@ -74,6 +78,7 @@ export const BLEACH_CHARACTERS: BleachCharacter[] = [
     profile: "Gentil e empática. Seu poder rejeita fenômenos, permitindo defesa e restauração em escala extraordinária.",
     signature: ["Shun Shun Rikka", "Santen Kesshun", "Sōten Kisshun"],
     techniques: ["Santen Kesshun", "Sōten Kisshun", "Koten Zanshun"],
+    skills: {"zanjutsu":2,"hakuda":3,"hoho":8,"kido":4,"reishi":14,"pontaria":4,"furtividade":7,"percepcaoEspiritual":16,"investigacao":10,"controle":18,"atletismo":5,"persuasao":15},
     campaignUse: "Aliada de suporte, proteção ou objetivo central de missão."
   },
   {
@@ -84,6 +89,7 @@ export const BLEACH_CHARACTERS: BleachCharacter[] = [
     profile: "Calmo, leal e protetor. Seu Fullbring concentra poder nos braços para golpes de enorme impacto.",
     signature: ["Brazo Derecha de Gigante", "Brazo Izquierda del Diablo", "Força e resistência"],
     techniques: ["Fullbring: braço direito", "Fullbring: braço esquerdo", "Golpes de impacto"],
+    skills: {"zanjutsu":9,"hakuda":17,"hoho":7,"kido":2,"reishi":8,"pontaria":5,"furtividade":6,"percepcaoEspiritual":11,"investigacao":7,"controle":13,"atletismo":16,"persuasao":10},
     campaignUse: "Aliado resistente ou referência para personagens Fullbringer."
   },
   {
@@ -94,6 +100,7 @@ export const BLEACH_CHARACTERS: BleachCharacter[] = [
     profile: "Descontraído na superfície, mas extremamente observador e preparado. Sua inteligência e versatilidade tornam-no perigoso.",
     signature: ["Benihime", "Kidō avançado", "Preparação e estratégia", "Bankai: Kannonbiraki Benihime Aratame"],
     techniques: ["Zanjutsu", "Kidō avançado", "Shikai: Benihime", "Bankai: Kannonbiraki Benihime Aratame"],
+    skills: {"zanjutsu":15,"hakuda":12,"hoho":15,"kido":20,"reishi":17,"pontaria":15,"furtividade":16,"percepcaoEspiritual":19,"investigacao":22,"controle":20,"atletismo":12,"persuasao":18},
     campaignUse: "Mentor, fornecedor de informação ou articulador de missões."
   },
   {
@@ -104,6 +111,7 @@ export const BLEACH_CHARACTERS: BleachCharacter[] = [
     profile: "Confiante e livre. Especialista em velocidade, combate corporal e transformação de energia espiritual.",
     signature: ["Shunkō", "Hohō excepcional", "Shunko: Raijin Senkei"],
     techniques: ["Hohō", "Hakuda", "Shunkō", "Shunkō: Raijin Senkei"],
+    skills: {"zanjutsu":15,"hakuda":22,"hoho":24,"kido":13,"reishi":14,"pontaria":12,"furtividade":20,"percepcaoEspiritual":18,"investigacao":14,"controle":19,"atletismo":21,"persuasao":16},
     campaignUse: "Instrutora, aliada experiente ou avaliadora."
   },
   {
@@ -114,6 +122,7 @@ export const BLEACH_CHARACTERS: BleachCharacter[] = [
     profile: "Nobre, disciplinado e contido. Seu domínio da Senbonzakura combina precisão, defesa e ataques de ampla área.",
     signature: ["Senbonzakura", "Senbonzakura Kageyoshi", "Senkei", "Shūkei: Hakuteiken"],
     techniques: ["Zanjutsu", "Hohō", "Kidō", "Shikai: Senbonzakura", "Bankai: Senbonzakura Kageyoshi"],
+    skills: {"zanjutsu":19,"hakuda":12,"hoho":18,"kido":17,"reishi":16,"pontaria":17,"furtividade":14,"percepcaoEspiritual":18,"investigacao":15,"controle":20,"atletismo":14,"persuasao":15},
     campaignUse: "Autoridade da Soul Society, aliado exigente ou antagonista circunstancial."
   },
   {
@@ -124,6 +133,7 @@ export const BLEACH_CHARACTERS: BleachCharacter[] = [
     profile: "Prodígio disciplinado. Seu poder gélido alcança escala extrema quando completa a maturação de sua Bankai.",
     signature: ["Hyōrinmaru", "Daiguren Hyōrinmaru", "Controle de gelo e clima"],
     techniques: ["Zanjutsu", "Kidō", "Shikai: Hyōrinmaru", "Bankai: Daiguren Hyōrinmaru"],
+    skills: {"zanjutsu":17,"hakuda":11,"hoho":16,"kido":19,"reishi":17,"pontaria":14,"furtividade":12,"percepcaoEspiritual":19,"investigacao":18,"controle":21,"atletismo":12,"persuasao":13},
     campaignUse: "Capitão aliado, autoridade ou desafio de alto nível."
   },
   {
@@ -134,6 +144,7 @@ export const BLEACH_CHARACTERS: BleachCharacter[] = [
     profile: "Procura desafios à altura. Sua força, resistência e pressão espiritual estão muito acima dos padrões comuns.",
     signature: ["Nozarashi", "Força física monstruosa", "Shikai", "Bankai"],
     techniques: ["Zanjutsu", "Shikai: Nozarashi", "Bankai", "Combate brutal"],
+    skills: {"zanjutsu":22,"hakuda":20,"hoho":14,"kido":0,"reishi":16,"pontaria":8,"furtividade":5,"percepcaoEspiritual":17,"investigacao":4,"controle":13,"atletismo":23,"persuasao":8},
     campaignUse: "Desafio de alto nível, força da Soul Society ou encontro especial."
   },
   {
@@ -144,6 +155,7 @@ export const BLEACH_CHARACTERS: BleachCharacter[] = [
     profile: "Intelecto, poder espiritual e capacidade de manipulação extraordinários. A adaptação considera sua condição pós-Hōgyoku.",
     signature: ["Kyōka Suigetsu", "Hipnose completa", "Kidō de alto nível", "Imensa pressão espiritual"],
     techniques: ["Zanjutsu", "Kidō avançado", "Kyōka Suigetsu", "Hipnose completa", "Regeneração e evolução pelo Hōgyoku"],
+    skills: {"zanjutsu":19,"hakuda":15,"hoho":19,"kido":25,"reishi":23,"pontaria":17,"furtividade":20,"percepcaoEspiritual":25,"investigacao":24,"controle":26,"atletismo":16,"persuasao":24},
     campaignUse: "Antagonista de campanha, ameaça estratégica ou figura histórica."
   },
   {
@@ -154,6 +166,7 @@ export const BLEACH_CHARACTERS: BleachCharacter[] = [
     profile: "Soberano Quincy com poder de escala extrema. Sua habilidade de perceber e alterar futuros torna-o uma ameaça fora da escala comum.",
     signature: ["The Almighty", "Absorção de poder", "Autoridade sobre o Wandenreich"],
     techniques: ["Manipulação de Reishi", "Blut", "Sankt Altar", "Schrift: A — The Almighty"],
+    skills: {"zanjutsu":21,"hakuda":18,"hoho":21,"kido":16,"reishi":28,"pontaria":24,"furtividade":18,"percepcaoEspiritual":28,"investigacao":25,"controle":29,"atletismo":21,"persuasao":25},
     campaignUse: "Antagonista final ou referência máxima de poder."
   },
   {
@@ -164,6 +177,7 @@ export const BLEACH_CHARACTERS: BleachCharacter[] = [
     profile: "Irônico e experiente. Combina técnicas de Shinigami com poderes Hollow e uma Zanpakutō que inverte a percepção dos sentidos.",
     signature: ["Sakanade", "Máscara Hollow", "Sakasama Yokoshima Happō Fusagari"],
     techniques: ["Zanjutsu", "Kidō", "Shikai: Sakanade", "Máscara Vizard", "Cero"],
+    skills: {"zanjutsu":16,"hakuda":14,"hoho":16,"kido":17,"reishi":15,"pontaria":13,"furtividade":16,"percepcaoEspiritual":18,"investigacao":17,"controle":18,"atletismo":13,"persuasao":18},
     campaignUse: "Capitão aliado, instrutor Vizard ou adversário técnico."
   },
   {
@@ -174,6 +188,7 @@ export const BLEACH_CHARACTERS: BleachCharacter[] = [
     profile: "Agressivo, orgulhoso e feroz. Seu estilo privilegia velocidade, força e pressão ofensiva.",
     signature: ["Pantera", "Cero", "Hierro", "Sonído"],
     techniques: ["Cero", "Hierro", "Sonído", "Pesquisa", "Resurrección: Pantera"],
+    skills: {"zanjutsu":17,"hakuda":19,"hoho":20,"kido":3,"reishi":16,"pontaria":13,"furtividade":11,"percepcaoEspiritual":16,"investigacao":9,"controle":17,"atletismo":20,"persuasao":10},
     campaignUse: "Rival, antagonista de combate ou aliado imprevisível."
   },
   {
@@ -184,6 +199,7 @@ export const BLEACH_CHARACTERS: BleachCharacter[] = [
     profile: "Frio e analítico. Sua Segunda Etapa amplia drasticamente atributos, regeneração e poder destrutivo.",
     signature: ["Cero Oscuras", "Lanza del Relámpago", "Regeneração", "Segunda Etapa"],
     techniques: ["Cero", "Hierro", "Sonído", "Regeneração", "Resurrección: Murciélago", "Segunda Etapa"],
+    skills: {"zanjutsu":19,"hakuda":16,"hoho":20,"kido":14,"reishi":22,"pontaria":20,"furtividade":16,"percepcaoEspiritual":23,"investigacao":19,"controle":23,"atletismo":19,"persuasao":6},
     campaignUse: "Ameaça de alto nível ou antagonista de arco."
   }
 ];
