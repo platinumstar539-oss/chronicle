@@ -16,7 +16,7 @@ language sql stable security definer set search_path=public as $$
  left join characters ch on ch.campaign_id=m.campaign_id and ch.owner_id=m.user_id
  where m.campaign_id=c and has_role(c,'{owner,master,player,observer}')
  group by m.user_id,u.raw_user_meta_data,u.email,m.role
- order by case m.role when 'owner' then 0 when 'master' then 1 when 'player' then 2 else 3 end,display_name
+ order by case m.role when 'owner' then 0 when 'master' then 1 when 'player' then 2 else 3 end,coalesce(nullif(u.raw_user_meta_data->>'name',''),nullif(u.raw_user_meta_data->>'full_name',''),split_part(coalesce(u.email,'Participante'),'@',1))
 $$;
 revoke all on function campaign_roster(uuid) from public;
 grant execute on function campaign_roster(uuid) to authenticated;
