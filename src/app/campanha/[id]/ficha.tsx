@@ -4,7 +4,7 @@ import { infoFields, infoLabels, progressFields } from "@/universes/gachiakuta/l
 import { attributeHelp, conditions, help, options } from "@/universes/gachiakuta/sheet-content";
 import { saveCharacter } from "../../campaign-actions";
 type Text = Record<string, string>;
-export type Character = { id: string; name: string; approved: boolean; progress: Text; image_url?: string|null; sheet: { attributes: Attributes; skills: Skills; info?: Text; giver?: boolean; weapon?: Text } };
+export type Character = { id: string; name: string; owner_id: string; approved: boolean; progress: Text; image_url?: string|null; sheet: { attributes: Attributes; skills: Skills; info?: Text; giver?: boolean; weapon?: Text } };
 const box = "block w-full border border-muted bg-bg p-2";
 export function Sheet({ campaign, t, label, c, gm }: { campaign: string; t: Dictionary; label: Text; c?: Character; gm: boolean }) {
   const a = c?.sheet.attributes, r = a && resources(a);
