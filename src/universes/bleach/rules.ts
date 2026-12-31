@@ -190,3 +190,52 @@ export const BLEACH_SKILLS = [
 ] as const;
 
 export const BLEACH_DEFAULT_ATTRIBUTES: BleachAttributes = { forca:1,agilidade:1,resistencia:1,percepcao:1,intelecto:1,controleEspiritual:1,presenca:1 };
+
+
+export const BLEACH_TECHNIQUES = {
+  shinigami: [
+    {id:"basic-zanjutsu",name:"Corte da Zanpakutō",cost:0,action:"Principal",effect:"Ataque corpo a corpo padrão; dano 1d6 + Força ou Agilidade."},
+    {id:"shunpo",name:"Shunpo",cost:2,action:"Movimento",effect:"Reposiciona-se até 12 m sem provocar reação de movimento."},
+    {id:"hado-basic",name:"Hadō",cost:2,action:"Principal",effect:"Ataque espiritual à distância; dano 1d8 + Controle Espiritual."},
+    {id:"bakudo",name:"Bakudō",cost:3,action:"Principal",effect:"Alvo faz teste resistido; em falha fica Imobilizado até o fim do próximo turno."},
+    {id:"shikai-release",name:"Liberar Shikai",cost:3,action:"Rápida",effect:"Ativa o efeito pessoal da Zanpakutō por uma cena; requer Shikai desbloqueado."},
+  ],
+  quincy: [
+    {id:"spirit-arrow",name:"Heilig Pfeil",cost:1,action:"Principal",effect:"Ataque à distância; dano 1d8 + Percepção."},
+    {id:"hirenkyaku",name:"Hirenkyaku",cost:2,action:"Movimento",effect:"Desloca-se até 12 m e recebe +2 Defesa até o próximo turno."},
+    {id:"blut-vene",name:"Blut Vene",cost:2,action:"Rápida",effect:"Recebe +2 Defesa até o próximo turno; não pode manter Blut Arterie simultaneamente."},
+    {id:"blut-arterie",name:"Blut Arterie",cost:2,action:"Rápida",effect:"Próximo ataque Quincy causa +2 dano; encerra Blut Vene."},
+    {id:"reishi-construct",name:"Construto de Reishi",cost:3,action:"Principal",effect:"Cria uma ferramenta ou barreira simples por uma cena; o mestre define resistência e limites."},
+  ],
+  human: [
+    {id:"focus",name:"Foco",cost:1,action:"Rápida",effect:"Recebe +2 no próximo teste de Percepção, Intelecto ou Controle até o fim do turno seguinte."},
+    {id:"spirit-awareness",name:"Percepção Espiritual",cost:0,action:"Livre",effect:"Tenta localizar uma presença espiritual próxima; não revela identidade ou intenção automaticamente."},
+    {id:"improvised",name:"Improvisar",cost:1,action:"Principal",effect:"Usa ambiente ou equipamento comum para criar uma vantagem circunstancial aprovada pelo mestre."},
+  ],
+  hollow: [
+    {id:"cero",name:"Cero",cost:3,action:"Principal",effect:"Ataque espiritual à distância; dano 1d10 + Presença. Exige abertura e linha de visão."},
+    {id:"sonido",name:"Sonído",cost:2,action:"Movimento",effect:"Desloca-se até 12 m; recebe +2 no próximo ataque corpo a corpo até o fim do turno."},
+    {id:"hierro",name:"Hierro",cost:2,action:"Rápida",effect:"Recebe +2 Defesa até o início do próximo turno."},
+    {id:"regeneration",name:"Regeneração",cost:3,action:"Principal",effect:"Recupera 1d6 + Resistência de Vitalidade; não funciona em ferimentos ou danos que a ficção torne irreversíveis."},
+    {id:"resurreccion",name:"Resurrección",cost:5,action:"Rápida",effect:"Arrancar libera sua forma por uma cena; poderes e bônus são definidos na ficha e aprovados pelo mestre."},
+  ],
+  fullbringer: [
+    {id:"fullbring-manifest",name:"Manifestação",cost:2,action:"Rápida",effect:"Manifesta o vínculo com o objeto e habilita o efeito pessoal por uma cena."},
+    {id:"fullbring-guard",name:"Defesa do Objeto",cost:2,action:"Reação",effect:"Reduz em 1d6 o dano recebido quando o objeto manifestado puder justificar a defesa."},
+    {id:"fullbring-technique",name:"Técnica de Fullbring",cost:3,action:"Principal",effect:"Executa o efeito único aprovado para o personagem; alcance, alvo e duração são definidos na ficha."},
+  ],
+  vizard: [
+    {id:"mask",name:"Máscara Vizard",cost:3,action:"Rápida",effect:"Ativa máscara por até 3 rodadas; +2 em um teste ofensivo ou defensivo por rodada; ao terminar recebe Exaustão."},
+    {id:"hollow-cero",name:"Cero Vizard",cost:3,action:"Principal",effect:"Enquanto a máscara estiver ativa, realiza Cero com dano 1d10 + Presença."},
+  ],
+} as const;
+
+export const BLEACH_MASTER_GUIDE = [
+  "Crie poderes individuais com um efeito central claro, alcance, duração, custo, condição de ativação e limite.",
+  "Não permita que uma técnica substitua todas as perícias ou resolva qualquer situação sem custo.",
+  "Transformações exigem desbloqueio narrativo, treinamento e aprovação; nível ou XP não as concede automaticamente.",
+  "Schrift é específico de personagens escolhidos pela história, não uma opção universal para todo Quincy.",
+  "A classificação Hollow e a condição Arrancar não são uma escada automática; exija justificativa narrativa.",
+  "Para encontros, compare função e recursos dos personagens, não apenas nível: controlador, atacante, defensor, suporte e especialista.",
+  "Personagens canônicos devem ser ajustados à época da campanha; não misture versões de arcos diferentes na mesma ficha.",
+] as const;
