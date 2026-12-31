@@ -1,22 +1,115 @@
 import { createClient } from "@/lib/supabase/server";
-import { addMember } from "../../campaign-actions";
-import { setApproved } from "../../campaign-actions";
+import { addMember, setApproved } from "../../campaign-actions";
+import { activateBleachTechnique } from "../../bleach-actions";
 import { CharacterImageUpload } from "@/components/character-image-upload";
 import { BleachSheetForm } from "./bleach-sheet-form";
 import { BLEACH_RACIAL_TRAIT_BY_ORIGIN } from "@/universes/bleach/rules";
-type Row={id:string;name:string;owner_id:string;approved:boolean;image_url:string|null;sheet:Record<string,any>};
-export async function BleachCampaign({id,name,gm,userId,owner,canCreate}:{id:string;name:string;gm:boolean;userId:string;owner:boolean;canCreate:boolean}) {
- const {data}=await(await createClient()).from("characters").select("id,name,owner_id,approved,image_url,sheet").eq("campaign_id",id).order("name");
- const characters=(data??[]) as Row[];
- return <main className="mx-auto max-w-5xl px-6 py-10"><h1 className="mt-5 font-display text-5xl">{name}</h1><p className="mt-2 text-muted">Bleach · Fichas de personagem</p><a className="mt-2 inline-block underline" href={`/campanha/${id}/regras`}>Abrir livro de regras e técnicas</a>
- {owner&&<form action={addMember} className="mt-5 flex flex-wrap gap-2"><input type="hidden" name="campaign" value={id}/><input name="email" type="email" required placeholder="E-mail do participante" className="border border-muted bg-bg p-2"/><button className="underline">Adicionar participante</button></form>}
- <section className="mt-8 grid gap-4">{characters.map(c=>{const s=c.sheet??{},a=s.attributes??{},trait=(BLEACH_RACIAL_TRAIT_BY_ORIGIN as any)[s.origin];return <details key={c.id} className="card"><summary className="flex cursor-pointer items-center gap-3 text-xl">{c.image_url?<img src={c.image_url} alt="" className="h-12 w-12 rounded object-cover"/>:<span className="grid h-12 w-12 place-items-center border border-muted text-xs text-muted">Sem imagem</span>}<span>{c.name}<small className="block text-sm text-muted">{c.approved?"Aprovado":"Pendente"} · {s.origin??"Origem não definida"}</small></span></summary>
- <div className="mt-4 grid gap-3"><p><b>Condição:</b> {s.condition||"Nenhuma"} · <b>Nível:</b> {s.progression?.level??1} · <b>XP:</b> {s.progression?.xp??0}</p>
- <p><b>Passiva racial:</b> {trait?.passive.name??"—"} — {trait?.passive.description??""}</p><p><b>Atributos finais:</b> {Object.entries(a).map(([k,v])=>`${k} ${v}`).join(" · ")}</p><p><b>Recurso:</b> {s.resource?.name??"—"} {s.resource?.current??0}/{s.resource?.max??0}</p><p><b>Poder:</b> {s.powers?.personalPower||"Não registrado"}</p><p><b>Técnicas:</b> {s.powers?.techniques||"Não registradas"}</p><p><b>História:</b> {s.profile?.history||"Não registrada"}</p></div>
- {(c.owner_id===userId||gm)&&<CharacterImageUpload campaignId={id} characterId={c.id} initialUrl={c.image_url}/>}
- {(c.owner_id===userId||gm)&&<details className="mt-4 border-t border-muted pt-3"><summary className="cursor-pointer underline">Editar ficha</summary><BleachSheetForm campaign={id} character={c} gm={gm}/></details>}
- {gm&&<form action={setApproved} className="mt-3"><input type="hidden" name="campaign" value={id}/><input type="hidden" name="id" value={c.id}/><button name="approved" value={String(!c.approved)} className="underline">{c.approved?"Retirar aprovação":"Aprovar ficha"}</button></form>}
- </details>})}</section>
- {canCreate&&<details className="card mt-8"><summary className="cursor-pointer font-display text-3xl">Criar personagem</summary><BleachSheetForm campaign={id} gm={gm}/></details>}
- </main>;
+import { availableBleachTechniques } from "@/universes/bleach/engine";
+
+type Row = { id: string; name: string; owner_id: string; approved: boolean; image_url: string | null; sheet: Record<string, any> };
+const feedback: Record<string, string> = {
+  saved: "Ficha salva.",
+  failed: "Não foi possível salvar. Tente novamente.",
+  invalid: "Há dados inválidos na ficha.",
+  forbidden: "Você não tem permissão para essa ação.",
+  "technique-used": "Técnica ativada e recurso atualizado.",
+  "technique-failed": "A técnica não pôde ser ativada: confira origem, condição, nível e recurso disponível.",
+};
+
+export async function BleachCampaign({ id, name, gm, userId, owner, canCreate, msg }: {
+  id: string; name: string; gm: boolean; userId: string; owner: boolean; canCreate: boolean; msg?: string;
+}) {
+  const { data } = await (await createClient()).from("characters")
+    .select("id,name,owner_id,approved,image_url,sheet").eq("campaign_id", id).order("name");
+  const characters = (data ?? []) as Row[];
+
+  return <main className="mx-auto max-w-5xl px-6 py-10">
+    <h1 className="mt-5 font-display text-5xl">{name}</h1>
+    <p className="mt-2 text-muted">Bleach · Fichas de personagem</p>
+    {msg && feedback[msg] && <p role="status" className="mt-4 border-l-4 border-accent p-3">{feedback[msg]}</p>}
+    <a className="mt-2 inline-block underline" href={`/campanha/${id}/regras`}>Abrir livro de regras e técnicas</a>
+    <a className="ml-4 mt-2 inline-block underline" href={`/campanha/${id}/combate`}>Abrir combate</a>
+
+    {owner && <form action={addMember} className="mt-5 flex flex-wrap gap-2">
+      <input type="hidden" name="campaign" value={id} />
+      <input name="email" type="email" required placeholder="E-mail do participante" className="border border-muted bg-bg p-2" />
+      <button className="underline">Adicionar participante</button>
+    </form>}
+
+    <section className="mt-8 grid gap-4">
+      {characters.map((character) => {
+        const sheet = character.sheet ?? {};
+        const attributes = sheet.attributes ?? {};
+        const trait = BLEACH_RACIAL_TRAIT_BY_ORIGIN[sheet.origin as keyof typeof BLEACH_RACIAL_TRAIT_BY_ORIGIN];
+        const level = sheet.progression?.level ?? 1;
+        const techniques = trait ? availableBleachTechniques({
+          origin: sheet.origin,
+          condition: sheet.condition ?? "",
+          attributes,
+          skills: sheet.skills ?? {},
+          resource: sheet.resource ?? { name: "Reiryoku", current: 0, max: 0 },
+          level,
+          xp: sheet.progression?.xp ?? 0,
+          activeForms: sheet.activeForms ?? [],
+          formDurations: sheet.formDurations ?? {},
+          conditions: sheet.conditions ?? [],
+        }) : [];
+
+        return <details key={character.id} className="card">
+          <summary className="flex cursor-pointer items-center gap-3 text-xl">
+            {character.image_url
+              ? <img src={character.image_url} alt="" className="h-12 w-12 rounded object-cover" />
+              : <span className="grid h-12 w-12 place-items-center border border-muted text-xs text-muted">Sem imagem</span>}
+            <span>{character.name}<small className="block text-sm text-muted">
+              {character.approved ? "Aprovado" : "Pendente"} · {sheet.origin ?? "Origem não definida"}
+            </small></span>
+          </summary>
+
+          <div className="mt-4 grid gap-3">
+            <p><b>Condição:</b> {sheet.condition || "Nenhuma"} · <b>Nível:</b> {level} · <b>XP:</b> {sheet.progression?.xp ?? 0}</p>
+            <p><b>Passiva racial:</b> {trait?.passive.name ?? "—"} — {trait?.passive.description ?? ""}</p>
+            <p><b>Atributos finais:</b> {Object.entries(attributes).map(([key, value]) => `${key} ${value}`).join(" · ")}</p>
+            <p><b>Recurso:</b> {sheet.resource?.name ?? "—"} {sheet.resource?.current ?? 0}/{sheet.resource?.max ?? 0}</p>
+            <p><b>Formas ativas:</b> {(sheet.activeForms ?? []).join(", ") || "Nenhuma"}</p>
+            <p><b>Condições:</b> {(sheet.conditions ?? []).join(", ") || "Nenhuma"}</p>
+            <p><b>Poder individual:</b> {sheet.powers?.personalPower || "Não registrado"}</p>
+            <p><b>Técnicas anotadas:</b> {sheet.powers?.techniques || "Não registradas"}</p>
+            {sheet.lastTechnique && <p role="status"><b>Última técnica:</b> {sheet.lastTechnique.message}</p>}
+            <p><b>História:</b> {sheet.profile?.history || "Não registrada"}</p>
+          </div>
+
+          {(character.owner_id === userId || gm) && <form action={activateBleachTechnique} className="mt-4 flex flex-wrap items-end gap-2 border-t border-muted pt-4">
+            <input type="hidden" name="campaign" value={id} />
+            <input type="hidden" name="character" value={character.id} />
+            <label className="min-w-0 flex-1">Técnica espiritual
+              <select name="technique" required className="mt-1 block w-full border border-muted bg-bg p-2" disabled={techniques.length === 0}>
+                {techniques.length === 0
+                  ? <option value="">Nenhuma técnica disponível</option>
+                  : techniques.map((technique) => <option key={technique.id} value={technique.id}>{technique.name} · {technique.cost} recurso · {technique.action}</option>)}
+              </select>
+            </label>
+            <button disabled={techniques.length === 0} className="bg-ink px-4 py-2 font-semibold text-bg disabled:opacity-50">Ativar técnica</button>
+          </form>}
+
+          {(character.owner_id === userId || gm) && <CharacterImageUpload campaignId={id} characterId={character.id} initialUrl={character.image_url} />}
+          {(character.owner_id === userId || gm) && <details className="mt-4 border-t border-muted pt-3">
+            <summary className="cursor-pointer underline">Editar ficha</summary>
+            <BleachSheetForm campaign={id} character={character} gm={gm} />
+          </details>}
+          {gm && <form action={setApproved} className="mt-3">
+            <input type="hidden" name="campaign" value={id} />
+            <input type="hidden" name="id" value={character.id} />
+            <button name="approved" value={String(!character.approved)} className="underline">
+              {character.approved ? "Retirar aprovação" : "Aprovar ficha"}
+            </button>
+          </form>}
+        </details>;
+      })}
+    </section>
+
+    {canCreate && <details className="card mt-8">
+      <summary className="cursor-pointer font-display text-3xl">Criar personagem</summary>
+      <BleachSheetForm campaign={id} gm={gm} />
+    </details>}
+  </main>;
 }
