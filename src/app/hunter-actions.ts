@@ -10,36 +10,42 @@ export async function saveHunterCharacter(f:FormData) {
  const db=await createClient();const {data:{user}}=await db.auth.getUser();if(!user)redirect("/entrar");
  const {data:membership}=await db.from("campaign_members").select("role").eq("campaign_id",campaign).eq("user_id",user.id).maybeSingle();
  if(!membership)redirect("/painel");
+ const gm=["owner","master"].includes(membership.role);
  if(f.has("approved")) {
-  if(!["owner","master"].includes(membership.role))redirect(`/campanha/${campaign}`);
+  if(!gm)redirect(`/campanha/${campaign}`);
   const {error}=await db.from("characters").update({approved:str(f,"approved")==="true"}).eq("id",id).eq("campaign_id",campaign);
   revalidatePath(`/campanha/${campaign}`);redirect(`/campanha/${campaign}${error?"?msg=failed":"?msg=saved"}`);
  }
- const gm=["owner","master"].includes(membership.role);
+ if(membership.role==="observer")redirect(`/campanha/${campaign}`);
+ if(id) {
+  const {data:existing}=await db.from("characters").select("owner_id,campaign_id,sheet").eq("id",id).maybeSingle();
+  if(!existing||existing.campaign_id!==campaign||(!gm&&existing.owner_id!==user.id))redirect(`/campanha/${campaign}?msg=forbidden`);
+ }
  const attributes=Object.fromEntries(ATTRIBUTES.map(k=>[k,num(f,k,0)])) as Attributes;
  const skills=Object.fromEntries(SKILLS.map(([k])=>[k,num(f,k,0)])) as Skills;
  const primary=str(f,"nenPrimary") as NenCategory|"";
  const domains=Object.fromEntries(NEN_CATEGORIES.map(k=>[k,num(f,`nen_${k}`,0)])) as Record<NenCategory,number>;
- const valid=gm?Object.values(attributes).every(v=>Number.isInteger(v)&&v>=0&&v<=8)&&Object.values(skills).every(v=>Number.isInteger(v)&&v>=0&&v<=12):validAttributes(attributes)&&validSkills(skills);
+ const valid=gm
+  ?Object.values(attributes).every(v=>Number.isInteger(v)&&v>=0&&v<=8)&&Object.values(skills).every(v=>Number.isInteger(v)&&v>=0&&v<=12)
+  :validAttributes(attributes)&&validSkills(skills);
  const nenValid=primary?validNenDomains(primary,domains):Object.values(domains).every(v=>v===0);
  const pc=num(f,"hatsuPC",10);
- if(!name||!valid||!nenValid||pc<0||pc>50)redirect(`/campanha/${campaign}?msg=invalid`);
+ if(!name||name.length>80||!valid||!nenValid||pc<0||pc>50)redirect(`/campanha/${campaign}?msg=invalid`);
  const previous=id?(await db.from("characters").select("sheet").eq("id",id).eq("campaign_id",campaign).maybeSingle()).data?.sheet??{}:{};
  const base=resources(attributes);
  const sheet={
-  ...previous,
-  attributes,skills,
+  ...previous,attributes,skills,
   profile:Object.fromEntries(["age","origin","appearance","personality","history","goals","license"].map(k=>[k,str(f,k)])),
   nen:{primary:primary||null,domains,principles:str(f,"nenPrinciples"),advanced:str(f,"nenAdvanced")},
   hatsu:{name:str(f,"hatsuName"),concept:str(f,"hatsuConcept"),activation:str(f,"hatsuActivation"),effect:str(f,"hatsuEffect"),range:str(f,"hatsuRange"),duration:str(f,"hatsuDuration"),auraCost:str(f,"hatsuAuraCost"),conditions:str(f,"hatsuConditions"),restrictions:str(f,"hatsuRestrictions"),pc},
-  level:gm?num(f,"level",previous.level??1):(previous.level??1),
-  xp:gm?num(f,"xp",previous.xp??0):(previous.xp??0),
+  level:gm?Math.max(1,num(f,"level",previous.level??1)):(previous.level??1),
+  xp:gm?Math.max(0,num(f,"xp",previous.xp??0)):(previous.xp??0),
   currentPv:gm?num(f,"currentPv",previous.currentPv??base.pv):(previous.currentPv??base.pv),
   currentPa:gm?num(f,"currentPa",previous.currentPa??base.pa):(previous.currentPa??base.pa),
-  fatigue:gm?num(f,"fatigue",previous.fatigue??0):(previous.fatigue??0)
+  fatigue:gm?Math.min(6,Math.max(0,num(f,"fatigue",previous.fatigue??0))):(previous.fatigue??0)
  };
  const row={name,sheet};
- const result=id?await db.from("characters").update(row).eq("id",id).eq("campaign_id",campaign):await db.from("characters").insert({...row,campaign_id:campaign});
+ const result=id?await db.from("characters").update(row).eq("id",id).eq("campaign_id",campaign):await db.from("characters").insert({...row,campaign_id:campaign,owner_id:user.id});
  if(result.error)console.error("Hunter sheet save:",result.error.message);
  revalidatePath(`/campanha/${campaign}`);redirect(`/campanha/${campaign}${result.error?"?msg=failed":"?msg=saved"}`);
 }
