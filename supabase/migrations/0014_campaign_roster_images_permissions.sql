@@ -26,11 +26,238 @@ begin
 end $$;
 revoke all on function set_campaign_member_role(uuid,uuid,member_role) from public;
 grant execute on function set_campaign_member_role(uuid,uuid,member_role) to authenticated;
+create or replace function can_upload_character_image(c uuid,ch uuid)
+returns boolean language sql stable security definer set search_path=public as $
+ select exists(select 1 from characters x where x.id=ch and x.campaign_id=c
+   and (has_role(c,'{owner,master}') or (x.owner_id=auth.uid() and has_role(c,'{player}'))))
+$;
+revoke all on function can_upload_character_image(uuid,uuid) from public;
+grant execute on function can_upload_character_image(uuid,uuid) to authenticated;
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values('chronicle-characters','chronicle-characters',true,5242880,array['image/png','image/jpeg','image/webp'])
 on conflict(id) do nothing;
 create policy "campaign members upload character images" on storage.objects for insert to authenticated
+with check(bucket_id='chronicle-characters' and case when split_part(name,'/',1) ~* '^[0-9a-f-]{36}
+create policy "campaign members update character images" on storage.objects for update to authenticated
+using(bucket_id='chronicle-characters' and case when split_part(name,'/',1) ~* '^[0-9a-f-]{36}
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and case when split_part(name,'/',1) ~* '^[0-9a-f-]{36}
+ and split_part(name,'/',2) ~* '^[0-9a-f-]{36}
+create policy "campaign members update character images" on storage.objects for update to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'))
 with check(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'));
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ then can_upload_character_image(split_part(name,'/',1)::uuid,split_part(name,'/',2)::uuid) else false end);
+create policy "campaign members update character images" on storage.objects for update to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'))
+with check(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'));
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ and split_part(name,'/',2) ~* '^[0-9a-f-]{36}
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ and split_part(name,'/',2) ~* '^[0-9a-f-]{36}
+create policy "campaign members update character images" on storage.objects for update to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'))
+with check(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'));
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ then can_upload_character_image(split_part(name,'/',1)::uuid,split_part(name,'/',2)::uuid) else false end);
+create policy "campaign members update character images" on storage.objects for update to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'))
+with check(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'));
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ then can_upload_character_image(split_part(name,'/',1)::uuid,split_part(name,'/',2)::uuid) else false end)
+with check(bucket_id='chronicle-characters' and case when split_part(name,'/',1) ~* '^[0-9a-f-]{36}
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ and split_part(name,'/',2) ~* '^[0-9a-f-]{36}
+create policy "campaign members update character images" on storage.objects for update to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'))
+with check(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'));
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ then can_upload_character_image(split_part(name,'/',1)::uuid,split_part(name,'/',2)::uuid) else false end);
+create policy "campaign members update character images" on storage.objects for update to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'))
+with check(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'));
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ and split_part(name,'/',2) ~* '^[0-9a-f-]{36}
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ and split_part(name,'/',2) ~* '^[0-9a-f-]{36}
+create policy "campaign members update character images" on storage.objects for update to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'))
+with check(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'));
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ then can_upload_character_image(split_part(name,'/',1)::uuid,split_part(name,'/',2)::uuid) else false end);
+create policy "campaign members update character images" on storage.objects for update to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'))
+with check(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'));
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ then can_upload_character_image(split_part(name,'/',1)::uuid,split_part(name,'/',2)::uuid) else false end);
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ and split_part(name,'/',2) ~* '^[0-9a-f-]{36}
+create policy "campaign members update character images" on storage.objects for update to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'))
+with check(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'));
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ then can_upload_character_image(split_part(name,'/',1)::uuid,split_part(name,'/',2)::uuid) else false end);
+create policy "campaign members update character images" on storage.objects for update to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'))
+with check(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'));
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ and split_part(name,'/',2) ~* '^[0-9a-f-]{36}
+ and split_part(name,'/',2) ~* '^[0-9a-f-]{36}
+create policy "campaign members update character images" on storage.objects for update to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'))
+with check(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'));
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ then can_upload_character_image(split_part(name,'/',1)::uuid,split_part(name,'/',2)::uuid) else false end);
+create policy "campaign members update character images" on storage.objects for update to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'))
+with check(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'));
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ and split_part(name,'/',2) ~* '^[0-9a-f-]{36}
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ and split_part(name,'/',2) ~* '^[0-9a-f-]{36}
+create policy "campaign members update character images" on storage.objects for update to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'))
+with check(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'));
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ then can_upload_character_image(split_part(name,'/',1)::uuid,split_part(name,'/',2)::uuid) else false end);
+create policy "campaign members update character images" on storage.objects for update to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'))
+with check(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'));
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ then can_upload_character_image(split_part(name,'/',1)::uuid,split_part(name,'/',2)::uuid) else false end)
+with check(bucket_id='chronicle-characters' and case when split_part(name,'/',1) ~* '^[0-9a-f-]{36}
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ and split_part(name,'/',2) ~* '^[0-9a-f-]{36}
+create policy "campaign members update character images" on storage.objects for update to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'))
+with check(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'));
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ then can_upload_character_image(split_part(name,'/',1)::uuid,split_part(name,'/',2)::uuid) else false end);
+create policy "campaign members update character images" on storage.objects for update to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'))
+with check(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'));
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ and split_part(name,'/',2) ~* '^[0-9a-f-]{36}
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ and split_part(name,'/',2) ~* '^[0-9a-f-]{36}
+create policy "campaign members update character images" on storage.objects for update to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'))
+with check(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'));
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ then can_upload_character_image(split_part(name,'/',1)::uuid,split_part(name,'/',2)::uuid) else false end);
+create policy "campaign members update character images" on storage.objects for update to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'))
+with check(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'));
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ then can_upload_character_image(split_part(name,'/',1)::uuid,split_part(name,'/',2)::uuid) else false end);
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ and split_part(name,'/',2) ~* '^[0-9a-f-]{36}
+create policy "campaign members update character images" on storage.objects for update to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'))
+with check(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'));
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ then can_upload_character_image(split_part(name,'/',1)::uuid,split_part(name,'/',2)::uuid) else false end);
+create policy "campaign members update character images" on storage.objects for update to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'))
+with check(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'));
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ then has_role(split_part(name,'/',1)::uuid,'{owner,master}') else false end);
+ and split_part(name,'/',2) ~* '^[0-9a-f-]{36}
+create policy "campaign members update character images" on storage.objects for update to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'))
+with check(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'));
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ then can_upload_character_image(split_part(name,'/',1)::uuid,split_part(name,'/',2)::uuid) else false end);
+create policy "campaign members update character images" on storage.objects for update to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'))
+with check(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'));
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ and split_part(name,'/',2) ~* '^[0-9a-f-]{36}
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ and split_part(name,'/',2) ~* '^[0-9a-f-]{36}
+create policy "campaign members update character images" on storage.objects for update to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'))
+with check(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'));
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ then can_upload_character_image(split_part(name,'/',1)::uuid,split_part(name,'/',2)::uuid) else false end);
+create policy "campaign members update character images" on storage.objects for update to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'))
+with check(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'));
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ then can_upload_character_image(split_part(name,'/',1)::uuid,split_part(name,'/',2)::uuid) else false end)
+with check(bucket_id='chronicle-characters' and case when split_part(name,'/',1) ~* '^[0-9a-f-]{36}
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ and split_part(name,'/',2) ~* '^[0-9a-f-]{36}
+create policy "campaign members update character images" on storage.objects for update to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'))
+with check(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'));
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ then can_upload_character_image(split_part(name,'/',1)::uuid,split_part(name,'/',2)::uuid) else false end);
+create policy "campaign members update character images" on storage.objects for update to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'))
+with check(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'));
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ and split_part(name,'/',2) ~* '^[0-9a-f-]{36}
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ and split_part(name,'/',2) ~* '^[0-9a-f-]{36}
+create policy "campaign members update character images" on storage.objects for update to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'))
+with check(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'));
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ then can_upload_character_image(split_part(name,'/',1)::uuid,split_part(name,'/',2)::uuid) else false end);
+create policy "campaign members update character images" on storage.objects for update to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'))
+with check(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'));
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ then can_upload_character_image(split_part(name,'/',1)::uuid,split_part(name,'/',2)::uuid) else false end);
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ and split_part(name,'/',2) ~* '^[0-9a-f-]{36}
+create policy "campaign members update character images" on storage.objects for update to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'))
+with check(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'));
+create policy "campaign members delete character images" on storage.objects for delete to authenticated
+using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master}'));
+ then can_upload_character_image(split_part(name,'/',1)::uuid,split_part(name,'/',2)::uuid) else false end);
 create policy "campaign members update character images" on storage.objects for update to authenticated
 using(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'))
 with check(bucket_id='chronicle-characters' and has_role(split_part(name,'/',1)::uuid,'{owner,master,player}'));
