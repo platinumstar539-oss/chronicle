@@ -36,6 +36,7 @@ const TECHNIQUE_RULES: Record<string, { origins: BleachOrigin[]; conditions?: Bl
   "basic-zanjutsu": { origins: ["shinigami"], cost: 0, action: "principal", attribute: "forca", skill: "zanjutsu" },
   "shikai-release": { origins: ["shinigami"], cost: 3, action: "rapida", attribute: "controleEspiritual", unlock: 3, duration: 99 },
   "bankai-release": { origins: ["shinigami"], cost: 6, action: "rapida", attribute: "controleEspiritual", unlock: 8, duration: 99 },
+  "vollstandig-release": { origins: ["quincy"], cost: 6, action: "rapida", attribute: "percepcao", unlock: 8, duration: 99 },
   shunpo: { origins: ["shinigami"], cost: 2, action: "movimento", attribute: "agilidade", skill: "hoho", bonus: 2 },
   "hado-basic": { origins: ["shinigami"], cost: 2, action: "principal", attribute: "controleEspiritual", skill: "kido" },
   bakudo: { origins: ["shinigami"], cost: 3, action: "principal", attribute: "controleEspiritual", skill: "kido", bonus: 2 },
@@ -123,6 +124,9 @@ export function useBleachTechnique(state: BleachCombatState, techniqueId: string
   if (rule.unlock && state.level < rule.unlock) return { ok: false, state, message: "O personagem ainda não alcançou o marco de progressão desta técnica." };
   if (techniqueId === "shikai-release" && !state.unlockedForms?.includes("shikai")) return { ok: false, state, message: "Shikai ainda não foi aprovado e desbloqueado pelo Mestre." };
   if (techniqueId === "bankai-release" && !state.unlockedForms?.includes("bankai")) return { ok: false, state, message: "Bankai ainda não foi aprovado e desbloqueado pelo Mestre." };
+  if (techniqueId === "mask" && !state.unlockedForms?.includes("vizard-mask")) return { ok: false, state, message: "A máscara Vizard ainda não foi aprovada pelo Mestre." };
+  if (techniqueId === "resurreccion" && !state.unlockedForms?.includes("resurreccion")) return { ok: false, state, message: "Resurrección ainda não foi aprovada pelo Mestre." };
+  if (techniqueId === "vollstandig-release" && !state.unlockedForms?.includes("vollstandig")) return { ok: false, state, message: "Vollständig ainda não foi aprovada pelo Mestre." };
   if (state.resource.current < rule.cost) return { ok: false, state, message: "Recurso insuficiente." };
   if (techniqueId === "blut-vene" && state.activeForms?.includes("blut-arterie")) return { ok: false, state, message: "Blut Vene e Blut Arterie não podem ficar ativos ao mesmo tempo." };
   if (techniqueId === "blut-arterie" && state.activeForms?.includes("blut-vene")) return { ok: false, state, message: "Blut Arterie e Blut Vene não podem ficar ativos ao mesmo tempo." };
@@ -138,6 +142,7 @@ export function useBleachTechnique(state: BleachCombatState, techniqueId: string
   if (techniqueId === "mask") { activeForms.push("vizard-mask"); formDurations["vizard-mask"] = 3; }
   if (techniqueId === "shikai-release") { activeForms = activeForms.filter((x) => x !== "bankai"); activeForms.push("shikai"); formDurations.shikai = 99; }
   if (techniqueId === "bankai-release") { activeForms = activeForms.filter((x) => x !== "shikai"); activeForms.push("bankai"); formDurations.bankai = 99; }
+  if (techniqueId === "vollstandig-release") { activeForms.push("vollstandig"); formDurations.vollstandig = 99; }
   if (techniqueId === "resurreccion") activeForms.push("resurreccion");
   if (techniqueId === "fullbring-manifest") activeForms.push("fullbring-manifested");
 
@@ -147,6 +152,7 @@ export function useBleachTechnique(state: BleachCombatState, techniqueId: string
   if (techniqueId === "mask") return { ok: true, state: next, message: "Máscara Vizard ativada por até 3 rodadas. Ao terminar, aplique Exaustão." };
   if (techniqueId === "shikai-release") return { ok: true, state: next, message: "Shikai liberado. Aplique o efeito pessoal aprovado na ficha." };
   if (techniqueId === "bankai-release") return { ok: true, state: next, message: "Bankai liberado. Aplique os efeitos e limitações aprovados na ficha." };
+  if (techniqueId === "vollstandig-release") return { ok: true, state: next, message: "Vollständig liberada. Aplique os efeitos e limitações aprovados na ficha." };
   if (techniqueId === "reishi-construct") return { ok: true, state: next, message: "Construto de Reishi criado; registre a forma e sua resistência com o Mestre." };
   if (techniqueId === "resurreccion") return { ok: true, state: next, message: "Resurrección ativada. Use os efeitos pessoais aprovados na ficha." };
   if (["blut-vene", "hierro"].includes(techniqueId)) return { ok: true, state: next, message: "Defesa ativada; recebe +2 Defesa até o início do próximo turno." };
