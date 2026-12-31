@@ -10,13 +10,7 @@ export async function HunterCampaign({id,name,gm,userId,owner,canCreate}:{id:str
  const {data}=await db.from("characters").select("id,name,owner_id,approved,image_url,sheet").eq("campaign_id",id).order("name");
  const characters=(data??[]) as Row[];
  return <main className="mx-auto max-w-5xl px-6 py-10">
-  <a href="/painel" className="underline">Painel</a><h1 className="mt-5 font-display text-5xl">{name}</h1><p className="mt-2 text-muted">Hunter × Hunter · D20 · Nen</p>
-  <nav className="mt-5 flex flex-wrap gap-5">
-   <a className="underline" href={`/campanha/${id}/membros`}>Participantes</a><a className="underline" href={`/campanha/${id}/regras`}>Regras</a>
-   {gm&&<a className="underline" href={`/campanha/${id}/mestre`}>Ferramentas do mestre</a>}
-   {owner&&<a className="underline" href={`/campanha/${id}/configurar`}>Configurar permissões</a>}
-   <a className="underline" href={`/campanha/${id}/mesa`}>Mesa</a><a className="underline" href={`/campanha/${id}/combate`}>Combate</a><a className="underline" href={`/campanha/${id}/diario`}>Missões e diário</a><a className="underline" href={`/campanha/${id}/chat`}>Chat</a>
-  </nav>
+  <h1 className="mt-5 font-display text-5xl">{name}</h1>
   {owner&&<form action={addMember} className="mt-5 flex flex-wrap gap-2"><input type="hidden" name="campaign" value={id}/><input name="email" type="email" required placeholder="E-mail do participante" className="border border-muted bg-bg p-2"/><button className="underline">Adicionar participante</button></form>}
   <section className="mt-8 grid gap-4">{characters.map(c=>{const a=c.sheet.attributes??{};const r=resources({for:a.for??0,agi:a.agi??0,vig:a.vig??0,int:a.int??0,per:a.per??0,tec:a.tec??0,esp:a.esp??0,pre:a.pre??0});return <details key={c.id} className="card">
    <summary className="cursor-pointer text-xl">{c.name} <span className="text-sm text-muted">· {c.approved?"Aprovado":"Pendente"}</span></summary>
