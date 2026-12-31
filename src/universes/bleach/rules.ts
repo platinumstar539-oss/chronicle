@@ -13,6 +13,60 @@ export const BLEACH_ORIGINS = [
 ] as const;
 export type BleachOrigin = typeof BLEACH_ORIGINS[number]["id"];
 
+/**
+ * Benefícios raciais básicos de criação.
+ * Fullbringer é uma manifestação/aptidão de humanos, não uma raça separada:
+ * personagens Fullbringer recebem o benefício de Humano e usam as regras de Fullbring.
+ */
+export const BLEACH_RACIAL_TRAITS = [
+  {
+    origin: "shinigami",
+    attribute: "presenca",
+    bonus: 1,
+    passive: {
+      id: "spiritual-pressure",
+      name: "Pressão Espiritual",
+      description: "Sua presença espiritual pode pressionar seres de poder espiritual claramente inferior. Não causa controle automático nem substitui testes ou decisões do mestre.",
+    },
+  },
+  {
+    origin: "quincy",
+    attribute: "percepcao",
+    bonus: 1,
+    passive: {
+      id: "reishi-sensing",
+      name: "Manipulação de Reishi",
+      description: "Percebe e consegue absorver partículas espirituais disponíveis no ambiente para alimentar técnicas Quincy, respeitando os limites e a disponibilidade de Reishi da cena.",
+    },
+  },
+  {
+    origin: "human",
+    attribute: "intelecto",
+    bonus: 1,
+    passive: {
+      id: "adaptability",
+      name: "Adaptabilidade",
+      description: "Uma vez por cena, pode receber uma vantagem circunstancial em um teste ligado a compreender, aprender ou se adaptar a uma situação nova, a critério do mestre.",
+    },
+  },
+  {
+    origin: "hollow",
+    attribute: "resistencia",
+    bonus: 1,
+    passive: {
+      id: "predatory-instinct",
+      name: "Instinto Predatório",
+      description: "Consegue perceber presenças espirituais próximas e identificar sinais gerais de ameaça, mas não revela automaticamente identidade, intenção ou poder exato.",
+    },
+  },
+] as const;
+
+export type BleachRacialTrait = typeof BLEACH_RACIAL_TRAITS[number];
+export const BLEACH_RACIAL_TRAIT_BY_ORIGIN = Object.fromEntries(
+  BLEACH_RACIAL_TRAITS.map((trait) => [trait.origin, trait]),
+) as Record<BleachOrigin, BleachRacialTrait>;
+
+
 export const SHINIGAMI_PATHS = [
   { id: "academy", label: "Academia", kind: "formacao" },
   { id: "unseated", label: "Sem assento", kind: "posto" },
