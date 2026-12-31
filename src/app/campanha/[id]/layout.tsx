@@ -9,11 +9,11 @@ export default async function CampaignLayout({ children, params }: { children: R
   const { data: member } = await db.from("campaign_members").select("role").eq("campaign_id",id).eq("user_id",user?.id??"").maybeSingle();
   const theme = themes[c?.theme ?? ""] ?? themes.vermelho;
   const gm = member?.role === "owner" || member?.role === "master";
-  const links = [
+  const links = gm ? [
     ["", "Visão geral"], ["membros", "Participantes"], ["mesa", "Mesa e mapa"],
     ["diario", "Missões e diário"], ["combate", "Combate"], ["chat", "Chat"],
     ["criaturas", "Criaturas e NPCs"]
-  ];
+  ] : [["", "Minhas fichas"]];
   if (c?.universe_id === "bleach") { links.push(["regras","Regras de Bleach"]); if (gm) links.push(["mestre","Ferramentas do mestre"]); }
   if (c?.universe_id === "hunter-x-hunter") {
     links.push(["regras","Regras de HxH"]);
