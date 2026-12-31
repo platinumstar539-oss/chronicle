@@ -22,11 +22,23 @@ export default async function Home() {
       <a href="/entrar" className="mt-6 inline-block bg-ink px-5 py-2 font-semibold text-bg">{t.enter}</a>
       <h2 className="mt-20 font-display text-3xl">{t.universes}</h2>
       {universes.map((u) => (
-        <article key={u.id} data-universe={u.id} className="torn mt-4 border-l-8 border-accent bg-bg p-8">
-          <h3 className="font-display text-5xl">{u.name}</h3>
-          <p className="mt-2 text-muted">{t[u.summaryKey]}</p>
-          <p className="mt-4 font-semibold text-accent">{t.inDevelopment}</p>
-        </article>
+        u.id === "bleach" ? (
+          <article key={u.id} data-universe={u.id} className="torn mt-4 border-l-8 border-accent bg-bg p-8">
+            <h3 className="font-display text-5xl">{u.name}</h3>
+            <p className="mt-2 text-muted">{t[u.summaryKey]}</p>
+            <p className="mt-4">Sistema próprio com origens, condições especiais, passivas raciais, recursos espirituais, técnicas e fichas de personagens canônicos para consulta.</p>
+            <div className="mt-6 flex flex-wrap gap-4">
+              <a href="/bleach/personagens" className="inline-block border border-accent px-4 py-2 font-semibold text-accent">Ver personagens de Bleach</a>
+              <a href="/painel" className="inline-block bg-ink px-4 py-2 font-semibold text-bg">Criar campanha de Bleach</a>
+            </div>
+          </article>
+        ) : (
+          <article key={u.id} data-universe={u.id} className="torn mt-4 border-l-8 border-accent bg-bg p-8">
+            <h3 className="font-display text-5xl">{u.name}</h3>
+            <p className="mt-2 text-muted">{t[u.summaryKey]}</p>
+            <p className="mt-4 font-semibold text-accent">{t.inDevelopment}</p>
+          </article>
+        )
       ))}
     </main>
   );
