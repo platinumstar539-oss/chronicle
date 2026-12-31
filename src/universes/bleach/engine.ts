@@ -67,7 +67,30 @@ export function createBleachCombatState(input: Omit<BleachCombatState, "resource
   return { ...rest, resource: normalizeBleachResource(input.origin, input.attributes, input.level, resourceCurrent), activeForms: input.activeForms ?? [], formDurations: input.formDurations ?? {}, conditions: input.conditions ?? [] };
 }
 
-export function availableBleachTechniques(state: BleachCombatState) {\n  return Object.values(BLEACH_TECHNIQUES).flat().filter((technique) => {\n    const rule = TECHNIQUE_RULES[technique.id];\n    return !!rule && rule.origins.includes(state.origin) && (!rule.conditions || (!!state.condition && rule.conditions.includes(state.condition))) && (!rule.unlock || state.level >= rule.unlock);\n  });\n}\n\nexport function advanceBleachRound(state: BleachCombatState): BleachCombatState {\n  const durations = { ...(state.formDurations ?? {}) };\n  const activeForms = [...(state.activeForms ?? [])];\n  const conditions = [...(state.conditions ?? [])];\n  for (const [form, remaining] of Object.entries(durations)) {\n    const next = remaining - 1;\n    if (next <= 0) {\n      delete durations[form];\n      const index = activeForms.indexOf(form);\n      if (index >= 0) activeForms.splice(index, 1);\n      if (form === "vizard-mask" && !conditions.includes("Exausto")) conditions.push("Exausto");\n    } else durations[form] = next;\n  }\n  return { ...state, activeForms, formDurations: durations, conditions };\n}\n\nexport function recoverBleachResource(state: BleachCombatState, amount: number): BleachCombatState {
+export function availableBleachTechniques(state: BleachCombatState) {
+  return Object.values(BLEACH_TECHNIQUES).flat().filter((technique) => {
+    const rule = TECHNIQUE_RULES[technique.id];
+    return !!rule && rule.origins.includes(state.origin) && (!rule.conditions || (!!state.condition && rule.conditions.includes(state.condition))) && (!rule.unlock || state.level >= rule.unlock);
+  });
+}
+
+export function advanceBleachRound(state: BleachCombatState): BleachCombatState {
+  const durations = { ...(state.formDurations ?? {}) };
+  const activeForms = [...(state.activeForms ?? [])];
+  const conditions = [...(state.conditions ?? [])];
+  for (const [form, remaining] of Object.entries(durations)) {
+    const next = remaining - 1;
+    if (next <= 0) {
+      delete durations[form];
+      const index = activeForms.indexOf(form);
+      if (index >= 0) activeForms.splice(index, 1);
+      if (form === "vizard-mask" && !conditions.includes("Exausto")) conditions.push("Exausto");
+    } else durations[form] = next;
+  }
+  return { ...state, activeForms, formDurations: durations, conditions };
+}
+
+export function recoverBleachResource(state: BleachCombatState, amount: number): BleachCombatState {
   const gain = Number.isFinite(amount) ? Math.max(0, Math.trunc(amount)) : 0;
   return { ...state, resource: { ...state.resource, current: Math.min(state.resource.max, state.resource.current + gain) } };
 }
@@ -97,7 +120,8 @@ export function useBleachTechnique(state: BleachCombatState, techniqueId: string
     activeForms = activeForms.filter((x) => x !== "blut-vene" && x !== "blut-arterie");
     activeForms.push(techniqueId);
   }
-  const formDurations = { ...(state.formDurations ?? {}) };\n  if (techniqueId === "mask") { activeForms.push("vizard-mask"); formDurations["vizard-mask"] = 3; }
+  const formDurations = { ...(state.formDurations ?? {}) };
+  if (techniqueId === "mask") { activeForms.push("vizard-mask"); formDurations["vizard-mask"] = 3; }
   if (techniqueId === "resurreccion") activeForms.push("resurreccion");
   if (techniqueId === "fullbring-manifest") activeForms.push("fullbring-manifested");
 
