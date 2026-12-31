@@ -57,7 +57,7 @@ describe("Bleach engine", () => {
   });
 
   it("advances levels only when XP thresholds are reached", () => {
-    const state = shinigami();
+    const state = { ...shinigami(), level: 1 };
     const next = awardBleachXp(state, 100);
     expect(next.level).toBe(2);
     expect(next.xp).toBe(100);
