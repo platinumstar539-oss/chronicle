@@ -17,6 +17,8 @@ export type BleachPowerValidation = { ok: true; power: BleachPowerDraft } | { ok
 export function validateBleachPower(input: BleachPowerDraft): BleachPowerValidation {
   const errors: string[] = [];
   if (input.name.trim().length < 2 || input.name.length > 60) errors.push("Nome deve ter entre 2 e 60 caracteres.");
+  if (!["principal", "rapida", "movimento", "reacao"].includes(input.action)) errors.push("Tipo de ação inválido.");
+  if (!["any", "shinigami", "quincy", "hollow", "human"].includes(input.origin)) errors.push("Origem inválida.");
   if (input.concept.trim().length < 10 || input.concept.length > 500) errors.push("Descreva o conceito em 10 a 500 caracteres.");
   if (input.effect.trim().length < 10 || input.effect.length > 700) errors.push("Descreva o efeito em 10 a 700 caracteres.");
   if (!Number.isInteger(input.cost) || input.cost < 0 || input.cost > 20) errors.push("Custo deve ser um número inteiro entre 0 e 20.");
