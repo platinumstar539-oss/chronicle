@@ -126,8 +126,9 @@ export async function saveBleachCharacter(form: FormData) {
     profile: Object.fromEntries(["age", "appearance", "personality", "history", "affiliation"].map((key) => [key, str(form, key)])),
     resource,
     powers,
+    customPowers,
     unlockedForms: isMaster
-      ? (powers.zanpakutoStage === "bankai" ? ["shikai", "bankai"] : powers.zanpakutoStage === "shikai" ? ["shikai"] : [])
+      ? [...new Set([...(previous.unlockedForms ?? []), ...(powers.zanpakutoStage === "bankai" ? ["shikai", "bankai"] : powers.zanpakutoStage === "shikai" ? ["shikai"] : [])])]
       : (previous.unlockedForms ?? []),
     progression: { level, xp },
     racial: { attribute: trait.attribute, bonus: trait.bonus, passive: trait.passive },
