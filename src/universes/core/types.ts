@@ -1,6 +1,6 @@
-/** Contract every universe module implements. Rules are added per phase. */
+/** Contract every universe module implements. */
 export interface UniverseModule {
   id: string;
   name: string;
-  summaryKey: "gachiakutaSummary";
+  summaryKey: "gachiakutaSummary" | "hunterXHunterSummary";
 }
