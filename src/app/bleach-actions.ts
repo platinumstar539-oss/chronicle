@@ -23,6 +23,8 @@ export async function saveBleachCharacter(f:FormData) {
  if(!name||name.length>80||!valid||Object.values(skills).some(v=>!Number.isInteger(v)||v<0||v>(gm?10:5)))redirect(`/campanha/${campaign}?msg=invalid`);
  const attributes={...baseAttributes,[trait.attribute]:baseAttributes[trait.attribute]+trait.bonus};
  const condition=str(f,"condition");
+ const compatible=(!condition)||(condition==="fullbringer"&&origin==="human")||(condition==="vizard"&&origin==="shinigami")||(condition==="arrancar"&&origin==="hollow");
+ if(!compatible)redirect(`/campanha/${campaign}?msg=invalid`);
  const sheet={...previous,system:"bleach",origin,condition,baseAttributes,attributes,skills,
   profile:Object.fromEntries(["age","appearance","personality","history","affiliation"].map(k=>[k,str(f,k)])),
   resource:{name:({shinigami:"Reiryoku",quincy:"Reishi",human:"Foco",hollow:"Instinto"} as Record<string,string>)[origin],current:num(f,"resourceCurrent",10),max:10+((baseAttributes[({shinigami:"controleEspiritual",quincy:"percepcao",human:"intelecto",hollow:"resistencia"} as Record<string,string>)[origin]]??1)*3)+Math.max(1,num(f,"level",1))},
