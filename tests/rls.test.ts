@@ -5,7 +5,7 @@ const id = (n: number) => `00000000-0000-0000-0000-00000000000${n}`;
 test("campaign isolation and approval", async () => {
   const db = new PGlite();
   // Simula o mínimo do Supabase Auth.
-  await db.exec(`create role authenticated; create schema auth; create table auth.users(id uuid primary key, email text, raw_user_meta_data jsonb);
+  await db.exec(`create role authenticated; create role anon; create schema auth; create table auth.users(id uuid primary key, email text, raw_user_meta_data jsonb);
     create function auth.uid() returns uuid language sql as $fn$ select nullif(current_setting('app.uid',true),'')::uuid $fn$;
     create schema storage;
     create table storage.buckets(id text primary key, name text not null, public boolean not null default false, file_size_limit bigint, allowed_mime_types text[]);
