@@ -27,8 +27,7 @@ export default async function Campaign({params,searchParams}:{params:Promise<{id
   {c.sheet.giver!==false&&<a href={`/campanha/${id}/instrumento/${c.id}`} className="mt-2 block underline">{t.instrument}</a>}
   <a href={`/campanha/${id}/inventario/${c.id}`} className="mt-2 block underline">Inventário e evolução</a>
   {gm&&<form action={setApproved} className="mt-2"><input type="hidden" name="campaign" value={id}/><input type="hidden" name="id" value={c.id}/><button name="approved" value={String(!c.approved)} className="underline">{c.approved?t.unapprove:t.approve}</button></form>}
-  <DeleteSheet campaign={id} id={c.id} label={gm?"Reprovar e apagar ficha":"Apagar ficha"}/>
-  <Sheet campaign={id} t={t} label={labels[locale]} c={c} gm={gm}/>
+  {(c.owner_id===user.id||gm)&&<DeleteSheet campaign={id} id={c.id} label={gm?"Reprovar e apagar ficha":"Apagar ficha"}/>} {(c.owner_id===user.id||gm)&&<Sheet campaign={id} t={t} label={labels[locale]} c={c} gm={gm}/>}
  </details>)}
  {me.role!=="observer"&&<details className="mt-8"><summary className="cursor-pointer font-display text-3xl">{t.newSheet}</summary><Sheet campaign={id} t={t} label={labels[locale]} gm={gm}/></details>}</main>;
 }
