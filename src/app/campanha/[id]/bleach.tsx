@@ -14,6 +14,7 @@ const feedback: Record<string, string> = {
   forbidden: "Você não tem permissão para essa ação.",
   "technique-used": "Técnica ativada e recurso atualizado.",
   "technique-failed": "A técnica não pôde ser ativada: confira origem, condição, nível e recurso disponível.",
+  "power-invalid": "Poder inválido: preencha conceito, efeito, alcance, duração e uma limitação clara.",
 };
 
 export async function BleachCampaign({ id, name, gm, userId, owner, canCreate, msg }: {
@@ -74,6 +75,7 @@ export async function BleachCampaign({ id, name, gm, userId, owner, canCreate, m
             <p><b>Condições:</b> {(sheet.conditions ?? []).join(", ") || "Nenhuma"}</p>
             <p><b>Poder individual:</b> {sheet.powers?.personalPower || "Não registrado"}</p>
             <p><b>Técnicas anotadas:</b> {sheet.powers?.techniques || "Não registradas"}</p>
+            {(sheet.customPowers??[]).length>0&&<div><b>Poderes personalizados:</b>{sheet.customPowers.map((power:any)=><p key={power.id} className="mt-1 text-sm">{power.name} · {power.status==="approved"?"Aprovado":"Aguardando Mestre"} · custo {power.cost} — {power.effect}</p>)}</div>}
             {sheet.origin==="shinigami"&&<div className="border-l-2 border-accent pl-3 text-sm"><b>Trilha Shinigami:</b> {sheet.powers?.division?sheet.powers.division+"ª Divisão":"Divisão não definida"} · {sheet.powers?.rank??"Posto não definido"}<p><b>Zanpakutō:</b> {sheet.powers?.zanpakutoName||"Sem nome"} · {sheet.powers?.zanpakutoStage??"sealed"}</p><p><b>Espírito:</b> {sheet.powers?.innerSpirit||"Não registrado"}</p><p><b>Shikai:</b> {sheet.powers?.shikai||"Não registrado"}</p><p><b>Bankai:</b> {sheet.powers?.bankai||"Não registrado"}</p></div>}
             {sheet.origin==="quincy"&&<div className="border-l-2 border-accent pl-3 text-sm"><b>Trilha Quincy:</b> {sheet.powers?.quincyLineage||"Linhagem não definida"} · Blut: {sheet.powers?.blutType||"none"}<p><b>Arma:</b> {sheet.powers?.quincyWeapon||"Não registrada"}</p><p><b>Schrift:</b> {sheet.powers?.schrift||"Não concedida"}</p><p><b>Vollständig:</b> {sheet.powers?.vollstandig||"Não registrado"}</p></div>}
             {sheet.origin==="hollow"&&<div className="border-l-2 border-accent pl-3 text-sm"><b>Trilha Hollow:</b> {sheet.powers?.hollowClass||"common"}<p><b>Máscara:</b> {sheet.powers?.hollowMask||"Não registrada"}</p><p><b>Cero:</b> {sheet.powers?.ceroType||"Não definido"}</p><p><b>Resurrección:</b> {sheet.powers?.resurreccion||"Não registrada"}</p></div>}
