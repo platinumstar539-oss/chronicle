@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { BLEACH_ATTRIBUTES, BLEACH_RACIAL_TRAIT_BY_ORIGIN, BLEACH_SKILLS, type BleachOrigin } from "@/universes/bleach/rules";
-import { applyBleachRacialTrait, normalizeBleachResource, useBleachTechnique } from "@/universes/bleach/engine";
+import { applyBleachRacialTrait, normalizeBleachResource, resolveBleachTechniqueCombat, useBleachTechnique } from "@/universes/bleach/engine";
 import { validateBleachPower } from "@/universes/bleach/systems";
 
 const str = (f: FormData, key: string) => String(f.get(key) ?? "").trim();
@@ -183,6 +183,7 @@ export async function activateBleachTechnique(form: FormData) {
   const result = useBleachTechnique(state, techniqueId);
   if (!result.ok) redirect(`/campanha/${campaign}?msg=technique-failed`);
 
+  const combatEffect = resolveBleachTechniqueCombat(result.state, techniqueId);
   const updatedSheet = {
     ...sheet,
     resource: result.state.resource,
@@ -190,6 +191,7 @@ export async function activateBleachTechnique(form: FormData) {
     formDurations: result.state.formDurations,
     conditions: result.state.conditions,
     lastTechnique: { id: techniqueId, usedAt: new Date().toISOString(), message: result.message },
+    lastCombatEffect: combatEffect.ok ? combatEffect : null,
   };
   const { error } = await db.from("characters").update({ sheet: updatedSheet })
     .eq("id", characterId).eq("campaign_id", campaign);
