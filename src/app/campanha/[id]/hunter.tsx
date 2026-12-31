@@ -14,7 +14,7 @@ export async function HunterCampaign({id,name,gm,userId,owner,canCreate}:{id:str
   {owner&&<form action={addMember} className="mt-5 flex flex-wrap gap-2"><input type="hidden" name="campaign" value={id}/><input name="email" type="email" required placeholder="E-mail do participante" className="border border-muted bg-bg p-2"/><button className="underline">Adicionar participante</button></form>}
   <section className="mt-8 grid gap-4">{characters.map(c=>{const a=c.sheet.attributes??{};const r=resources({for:a.for??0,agi:a.agi??0,vig:a.vig??0,int:a.int??0,per:a.per??0,tec:a.tec??0,esp:a.esp??0,pre:a.pre??0});return <details key={c.id} className="card">
    <summary className="cursor-pointer text-xl">{c.name} <span className="text-sm text-muted">· {c.approved?"Aprovado":"Pendente"}</span></summary>
-   <div className="mt-4 grid gap-4 md:grid-cols-[180px_1fr]">{c.image_url?<img src={c.image_url} alt={c.name} className="h-44 w-44 object-cover"/>:<div className="grid h-44 w-44 place-items-center border border-muted text-muted">Sem imagem</div>}
+   <div className="mt-4 grid gap-4 md:grid-cols-[180px_1fr]">
     <div><h3 className="font-display text-2xl">{c.name}</h3><p className="mt-2">Nível {c.sheet.level??1} · XP {c.sheet.xp??0} · PV {c.sheet.currentPv??r.pv}/{r.pv} · PA {c.sheet.currentPa??r.pa}/{r.pa} · Fadiga {c.sheet.fatigue??0}/6</p>
      <p className="mt-2">Afinidade: {c.sheet.nen?.primary??"A descobrir"} · Domínio: {c.sheet.nen?.domains?.[c.sheet.nen?.primary]??0}/5</p>
      <p className="mt-2 text-sm text-muted">Atributos: {ATTRIBUTES.map(k=>`${k.toUpperCase()} ${a[k]??0}`).join(" · ")}</p>

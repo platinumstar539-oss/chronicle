@@ -1,4 +1,3 @@
-import { Collage } from "@/components/art";
 import { Banner } from "@/components/banner";
 import { cookies } from "next/headers";
 import { dictionaries, toLocale } from "@/i18n";
@@ -21,7 +20,6 @@ export default async function Home() {
       <p className="mt-3 max-w-md text-xl">{t.tagline}</p>
       <p className="mt-2 text-muted">{t.private}</p>
       <a href="/entrar" className="mt-6 inline-block bg-ink px-5 py-2 font-semibold text-bg">{t.enter}</a>
-      <Collage />
       <h2 className="mt-20 font-display text-3xl">{t.universes}</h2>
       {universes.map((u) => (
         <article key={u.id} data-universe={u.id} className="torn mt-4 border-l-8 border-accent bg-bg p-8">
