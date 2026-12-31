@@ -74,6 +74,11 @@ export async function BleachCampaign({ id, name, gm, userId, owner, canCreate, m
             <p><b>Condições:</b> {(sheet.conditions ?? []).join(", ") || "Nenhuma"}</p>
             <p><b>Poder individual:</b> {sheet.powers?.personalPower || "Não registrado"}</p>
             <p><b>Técnicas anotadas:</b> {sheet.powers?.techniques || "Não registradas"}</p>
+            {sheet.origin==="shinigami"&&<div className="border-l-2 border-accent pl-3 text-sm"><b>Trilha Shinigami:</b> {sheet.powers?.division?sheet.powers.division+"ª Divisão":"Divisão não definida"} · {sheet.powers?.rank??"Posto não definido"}<p><b>Zanpakutō:</b> {sheet.powers?.zanpakutoName||"Sem nome"} · {sheet.powers?.zanpakutoStage??"sealed"}</p><p><b>Espírito:</b> {sheet.powers?.innerSpirit||"Não registrado"}</p><p><b>Shikai:</b> {sheet.powers?.shikai||"Não registrado"}</p><p><b>Bankai:</b> {sheet.powers?.bankai||"Não registrado"}</p></div>}
+            {sheet.origin==="quincy"&&<div className="border-l-2 border-accent pl-3 text-sm"><b>Trilha Quincy:</b> {sheet.powers?.quincyLineage||"Linhagem não definida"} · Blut: {sheet.powers?.blutType||"none"}<p><b>Arma:</b> {sheet.powers?.quincyWeapon||"Não registrada"}</p><p><b>Schrift:</b> {sheet.powers?.schrift||"Não concedida"}</p><p><b>Vollständig:</b> {sheet.powers?.vollstandig||"Não registrado"}</p></div>}
+            {sheet.origin==="hollow"&&<div className="border-l-2 border-accent pl-3 text-sm"><b>Trilha Hollow:</b> {sheet.powers?.hollowClass||"common"}<p><b>Máscara:</b> {sheet.powers?.hollowMask||"Não registrada"}</p><p><b>Cero:</b> {sheet.powers?.ceroType||"Não definido"}</p><p><b>Resurrección:</b> {sheet.powers?.resurreccion||"Não registrada"}</p></div>}
+            {sheet.condition==="fullbringer"&&<p><b>Fullbring:</b> {sheet.powers?.object||"Objeto não definido"} · {sheet.powers?.fullbring||"Manifestação não registrada"}</p>}
+            {sheet.condition==="vizard"&&<p><b>Máscara Vizard:</b> Controle {sheet.powers?.maskControl??0}/3 · {sheet.powers?.vizardLimits||"Limitações não registradas"}</p>}
             {sheet.lastTechnique && <p role="status"><b>Última técnica:</b> {sheet.lastTechnique.message}</p>}
             <p><b>História:</b> {sheet.profile?.history || "Não registrada"}</p>
           </div>
