@@ -5,7 +5,7 @@ import { changeMemberRole,removeCampaignMember } from "./actions";
 type Membership={campaign_id:string;campaign_name:string;universe_id:string;role:"owner"|"master"|"player"|"observer"};
 type AdminUser={user_id:string;email:string;display_name:string;created_at:string;last_sign_in_at:string|null;banned_until:string|null;campaign_memberships:Membership[]};
 const date=(value:string|null)=>value?new Intl.DateTimeFormat("pt-BR",{dateStyle:"short",timeStyle:"short"}).format(new Date(value)):"Nunca";
-const roleName=(role:string)=>({owner:"Dono",master:"Mestre",player:"Jogador",observer:"Observador"}[role]??role);
+const roleName=(role:string)=>(({owner:"Dono",master:"Mestre",player:"Jogador",observer:"Observador"} as Record<string,string>)[role]??role);
 export default async function Administration({searchParams}:{searchParams:Promise<{ok?:string;erro?:string}>}){
  const db=await createClient();const {data:{user}}=await db.auth.getUser();if(!user)redirect("/entrar");
  const {data:admin}=await db.rpc("is_admin");if(!admin)redirect("/painel");
