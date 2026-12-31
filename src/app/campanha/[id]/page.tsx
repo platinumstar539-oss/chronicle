@@ -15,7 +15,7 @@ export default async function Campaign({params,searchParams}:{params:Promise<{id
  const db=await createClient();const {data:{user}}=await db.auth.getUser();if(!user)redirect("/entrar");
  const {data:campaign}=await db.from("campaigns").select().eq("id",id).single();if(!campaign)notFound();
  const {data:me}=await db.from("campaign_members").select("role").eq("campaign_id",id).eq("user_id",user.id).single();if(!me)notFound();
- if(campaign.universe_id==="bleach")return <BleachCampaign id={id} name={campaign.name} gm={me.role==="owner"||me.role==="master"} userId={user.id} owner={me.role==="owner"} canCreate={me.role!=="observer"}/>;
+ if(campaign.universe_id==="bleach")return <BleachCampaign id={id} name={campaign.name} gm={me.role==="owner"||me.role==="master"} userId={user.id} owner={me.role==="owner"} canCreate={me.role!=="observer"} msg={msg}/>;
  if(campaign.universe_id==="hunter-x-hunter")return <HunterCampaign id={id} name={campaign.name} gm={me.role==="owner"||me.role==="master"} userId={user.id} owner={me.role==="owner"} canCreate={me.role!=="observer"}/>;
  const {data:characters}=await db.from("characters").select().eq("campaign_id",id).order("name");const gm=me.role==="owner"||me.role==="master";
  if(campaign.universe_id!=="gachiakuta")return <FreeCampaign id={id} name={campaign.name} owner={me.role==="owner"} gm={gm} userId={user.id} canCreate={me.role!=="observer"} msg={msg}/>;
