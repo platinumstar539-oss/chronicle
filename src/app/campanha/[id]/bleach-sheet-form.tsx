@@ -42,6 +42,19 @@ export function BleachSheetForm({campaign,character,gm}:{campaign:string;charact
  {true?<label>Manifestação do Fullbring<textarea name="fullbring" rows={2} defaultValue={s.powers?.fullbring??""} className={box}/></label>:null}
  {true?<label>Limitações e técnicas Hollow da máscara<textarea name="vizardLimits" rows={2} defaultValue={s.powers?.vizardLimits??""} className={box}/></label>:null}
  <p className="text-xs text-muted">Apenas o Mestre aprova desbloqueios de Shikai, Bankai, Schrift, Vollständig, classes avançadas de Hollow, Resurrección e domínio de Fullbring. Preencher o campo não concede automaticamente a transformação.</p>
+ <h3 className="font-display text-2xl">Criador de poder personalizado</h3>
+ <p className="text-sm text-muted">Descreva uma habilidade original. O sistema valida custo, alcance, duração e limitação. Criações de jogadores ficam pendentes até aprovação do Mestre.</p>
+ <div className="grid gap-2 sm:grid-cols-2">
+  <label>Nome<input name="customPowerName" maxLength={60} className={box}/></label>
+  <label>Origem<select name="customPowerOrigin" className={box}><option value="any">Compatível com qualquer origem</option><option value="shinigami">Shinigami</option><option value="quincy">Quincy</option><option value="hollow">Hollow</option><option value="human">Humano / Fullbringer</option></select></label>
+  <label>Tipo de ação<select name="customPowerAction" className={box}><option value="principal">Principal</option><option value="rapida">Rápida</option><option value="movimento">Movimento</option><option value="reacao">Reação</option></select></label>
+  <label>Custo de recurso<input type="number" name="customPowerCost" min="0" max="20" defaultValue="2" className={box}/></label>
+  <label>Conceito<textarea name="customPowerConcept" rows={2} maxLength={500} className={box}/></label>
+  <label>Efeito mecânico<textarea name="customPowerEffect" rows={2} maxLength={700} className={box}/></label>
+  <label>Alcance / condição<input name="customPowerRange" maxLength={120} className={box}/></label>
+  <label>Duração<input name="customPowerDuration" maxLength={120} className={box}/></label>
+  <label className="sm:col-span-2">Limitação e contrajogo<textarea name="customPowerLimitation" rows={2} maxLength={400} className={box}/></label>
+ </div>
  <h3 className="font-display text-2xl">Recurso e progressão</h3><label>Recurso atual<input type="number" name="resourceCurrent" min="0" defaultValue={s.resource?.current??10} className={box}/></label>
  <div className="grid grid-cols-2 gap-2"><label>Nível<input type="number" name="level" min="1" max="10" defaultValue={s.progression?.level??1} readOnly={!gm} className={box}/></label><label>XP<input type="number" name="xp" min="0" defaultValue={s.progression?.xp??0} readOnly={!gm} className={box}/></label></div>
  <button className="mt-2 w-fit bg-ink px-5 py-3 font-semibold text-bg">{character?"Salvar alterações":"Criar personagem"}</button></form>;

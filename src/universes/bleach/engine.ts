@@ -4,6 +4,7 @@ import {
   BLEACH_TECHNIQUES,
   type BleachOrigin,
 } from "./rules";
+import { resolveBleachCombatEffect } from "./systems";
 
 export type BleachCondition = "fullbringer" | "vizard" | "arrancar";
 export type BleachResourceState = { name: string; current: number; max: number };
@@ -35,6 +36,7 @@ const TECHNIQUE_RULES: Record<string, { origins: BleachOrigin[]; conditions?: Bl
   "basic-zanjutsu": { origins: ["shinigami"], cost: 0, action: "principal", attribute: "forca", skill: "zanjutsu" },
   "shikai-release": { origins: ["shinigami"], cost: 3, action: "rapida", attribute: "controleEspiritual", unlock: 3, duration: 99 },
   "bankai-release": { origins: ["shinigami"], cost: 6, action: "rapida", attribute: "controleEspiritual", unlock: 8, duration: 99 },
+  "vollstandig-release": { origins: ["quincy"], cost: 6, action: "rapida", attribute: "percepcao", unlock: 8, duration: 99 },
   shunpo: { origins: ["shinigami"], cost: 2, action: "movimento", attribute: "agilidade", skill: "hoho", bonus: 2 },
   "hado-basic": { origins: ["shinigami"], cost: 2, action: "principal", attribute: "controleEspiritual", skill: "kido" },
   bakudo: { origins: ["shinigami"], cost: 3, action: "principal", attribute: "controleEspiritual", skill: "kido", bonus: 2 },
@@ -76,11 +78,13 @@ export function createBleachCombatState(input: Omit<BleachCombatState, "resource
 export function availableBleachTechniques(state: BleachCombatState) {
   return Object.values(BLEACH_TECHNIQUES).flat().filter((technique) => {
     const rule = TECHNIQUE_RULES[technique.id];
-    const formUnlocked = technique.id === "shikai-release"
-      ? state.unlockedForms?.includes("shikai")
-      : technique.id === "bankai-release"
-        ? state.unlockedForms?.includes("bankai")
-        : true;
+    const requiredForm: Record<string, string> = {
+      "shikai-release": "shikai", "bankai-release": "bankai",
+      "vollstandig-release": "vollstandig", mask: "vizard-mask",
+      resurreccion: "resurreccion",
+    };
+    const required = requiredForm[technique.id];
+    const formUnlocked = !required || state.unlockedForms?.includes(required);
     return !!rule && !!formUnlocked && rule.origins.includes(state.origin) && (!rule.conditions || (!!state.condition && rule.conditions.includes(state.condition))) && (!rule.unlock || state.level >= rule.unlock);
   });
 }
@@ -122,6 +126,9 @@ export function useBleachTechnique(state: BleachCombatState, techniqueId: string
   if (rule.unlock && state.level < rule.unlock) return { ok: false, state, message: "O personagem ainda não alcançou o marco de progressão desta técnica." };
   if (techniqueId === "shikai-release" && !state.unlockedForms?.includes("shikai")) return { ok: false, state, message: "Shikai ainda não foi aprovado e desbloqueado pelo Mestre." };
   if (techniqueId === "bankai-release" && !state.unlockedForms?.includes("bankai")) return { ok: false, state, message: "Bankai ainda não foi aprovado e desbloqueado pelo Mestre." };
+  if (techniqueId === "mask" && !state.unlockedForms?.includes("vizard-mask")) return { ok: false, state, message: "A máscara Vizard ainda não foi aprovada pelo Mestre." };
+  if (techniqueId === "resurreccion" && !state.unlockedForms?.includes("resurreccion")) return { ok: false, state, message: "Resurrección ainda não foi aprovada pelo Mestre." };
+  if (techniqueId === "vollstandig-release" && !state.unlockedForms?.includes("vollstandig")) return { ok: false, state, message: "Vollständig ainda não foi aprovada pelo Mestre." };
   if (state.resource.current < rule.cost) return { ok: false, state, message: "Recurso insuficiente." };
   if (techniqueId === "blut-vene" && state.activeForms?.includes("blut-arterie")) return { ok: false, state, message: "Blut Vene e Blut Arterie não podem ficar ativos ao mesmo tempo." };
   if (techniqueId === "blut-arterie" && state.activeForms?.includes("blut-vene")) return { ok: false, state, message: "Blut Arterie e Blut Vene não podem ficar ativos ao mesmo tempo." };
@@ -137,6 +144,7 @@ export function useBleachTechnique(state: BleachCombatState, techniqueId: string
   if (techniqueId === "mask") { activeForms.push("vizard-mask"); formDurations["vizard-mask"] = 3; }
   if (techniqueId === "shikai-release") { activeForms = activeForms.filter((x) => x !== "bankai"); activeForms.push("shikai"); formDurations.shikai = 99; }
   if (techniqueId === "bankai-release") { activeForms = activeForms.filter((x) => x !== "shikai"); activeForms.push("bankai"); formDurations.bankai = 99; }
+  if (techniqueId === "vollstandig-release") { activeForms.push("vollstandig"); formDurations.vollstandig = 99; }
   if (techniqueId === "resurreccion") activeForms.push("resurreccion");
   if (techniqueId === "fullbring-manifest") activeForms.push("fullbring-manifested");
 
@@ -146,6 +154,7 @@ export function useBleachTechnique(state: BleachCombatState, techniqueId: string
   if (techniqueId === "mask") return { ok: true, state: next, message: "Máscara Vizard ativada por até 3 rodadas. Ao terminar, aplique Exaustão." };
   if (techniqueId === "shikai-release") return { ok: true, state: next, message: "Shikai liberado. Aplique o efeito pessoal aprovado na ficha." };
   if (techniqueId === "bankai-release") return { ok: true, state: next, message: "Bankai liberado. Aplique os efeitos e limitações aprovados na ficha." };
+  if (techniqueId === "vollstandig-release") return { ok: true, state: next, message: "Vollständig liberada. Aplique os efeitos e limitações aprovados na ficha." };
   if (techniqueId === "reishi-construct") return { ok: true, state: next, message: "Construto de Reishi criado; registre a forma e sua resistência com o Mestre." };
   if (techniqueId === "resurreccion") return { ok: true, state: next, message: "Resurrección ativada. Use os efeitos pessoais aprovados na ficha." };
   if (["blut-vene", "hierro"].includes(techniqueId)) return { ok: true, state: next, message: "Defesa ativada; recebe +2 Defesa até o início do próximo turno." };
@@ -166,4 +175,24 @@ export function awardBleachXp(state: BleachCombatState, amount: number): BleachC
 export function applyBleachRacialTrait(origin: BleachOrigin, base: Record<string, number>) {
   const trait = BLEACH_RACIAL_TRAIT_BY_ORIGIN[origin];
   return { ...base, [trait.attribute]: (base[trait.attribute] ?? 0) + trait.bonus };
+}
+
+export function resolveBleachTechniqueCombat(state: BleachCombatState, techniqueId: string, targetDefense = 10) {
+ const map: Record<string,{kind:"attack"|"defense"|"heal"|"control"|"movement";attribute:string;skill?:string;baseDamage?:number;baseHealing?:number;defenseBonus?:number;condition?:string;movementMeters?:number;description:string}> = {
+  "basic-zanjutsu":{kind:"attack",attribute:"forca",skill:"zanjutsu",baseDamage:6,description:"Corte de Zanpakutō."},
+  "hado-basic":{kind:"attack",attribute:"controleEspiritual",skill:"kido",baseDamage:8,description:"Hadō."},
+  bakudo:{kind:"control",attribute:"controleEspiritual",skill:"kido",condition:"Imobilizado",description:"Bakudō: contenção."},
+  "spirit-arrow":{kind:"attack",attribute:"percepcao",skill:"pontaria",baseDamage:8,description:"Heilig Pfeil."},
+  cero:{kind:"attack",attribute:"presenca",baseDamage:10,description:"Cero."},
+  "hollow-cero":{kind:"attack",attribute:"presenca",baseDamage:10,description:"Cero Vizard."},
+  regeneration:{kind:"heal",attribute:"resistencia",baseHealing:6,description:"Regeneração Hollow."},
+  "fullbring-guard":{kind:"defense",attribute:"resistencia",defenseBonus:6,description:"Defesa do Fullbring."},
+  shunpo:{kind:"movement",attribute:"agilidade",skill:"hoho",movementMeters:12,description:"Shunpo."},
+  sonido:{kind:"movement",attribute:"agilidade",movementMeters:12,description:"Sonído."},
+  hirenkyaku:{kind:"movement",attribute:"agilidade",skill:"reishi",movementMeters:12,description:"Hirenkyaku."},
+ };
+ const rule=map[techniqueId]; if(!rule) return {ok:false as const,message:"Esta técnica usa efeito narrativo aprovado pelo Mestre."};
+ const check=rollBleachCheck(state,rule.attribute,rule.skill,20,rule.kind==="attack"?targetDefense:10);
+ const result=resolveBleachCombatEffect({...rule,roll:check.natural,attribute:state.attributes[rule.attribute]??0,skill:rule.skill?state.skills?.[rule.skill]??0:0,defense:targetDefense});
+ return {ok:true as const,...result};
 }

@@ -3,7 +3,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { BLEACH_ATTRIBUTES, BLEACH_RACIAL_TRAIT_BY_ORIGIN, BLEACH_SKILLS, type BleachOrigin } from "@/universes/bleach/rules";
-import { applyBleachRacialTrait, normalizeBleachResource, useBleachTechnique } from "@/universes/bleach/engine";
+import { applyBleachRacialTrait, normalizeBleachResource, resolveBleachTechniqueCombat, useBleachTechnique } from "@/universes/bleach/engine";
+import { validateBleachPower } from "@/universes/bleach/systems";
 
 const str = (f: FormData, key: string) => String(f.get(key) ?? "").trim();
 const num = (f: FormData, key: string, fallback = 0) => {
@@ -78,6 +79,19 @@ export async function saveBleachCharacter(form: FormData) {
     : Math.max(0, previous.progression?.xp ?? 0);
   const resource = normalizeBleachResource(origin, attributes, level, num(form, "resourceCurrent", 10));
   const maskControl = Math.max(0, Math.min(3, num(form, "maskControl", 0)));
+  const powerDraft = {
+    name: str(form, "customPowerName"), concept: str(form, "customPowerConcept"),
+    effect: str(form, "customPowerEffect"), action: str(form, "customPowerAction") as "principal"|"rapida"|"movimento"|"reacao",
+    cost: num(form, "customPowerCost", 0), range: str(form, "customPowerRange"),
+    duration: str(form, "customPowerDuration"), limitation: str(form, "customPowerLimitation"),
+    origin: str(form, "customPowerOrigin") as BleachOrigin|"any",
+  };
+  const hasPowerDraft = !!(powerDraft.name || powerDraft.concept || powerDraft.effect || powerDraft.range || powerDraft.duration || powerDraft.limitation);
+  const powerValidation = hasPowerDraft ? validateBleachPower(powerDraft) : null;
+  if (powerValidation && !powerValidation.ok) redirect(`/campanha/${campaign}?msg=power-invalid`);
+  const customPowers = [...(previous.customPowers ?? [])];
+  if (powerValidation?.ok) customPowers.push({ ...powerValidation.power, id: crypto.randomUUID(), status: isMaster ? "approved" : "pending", createdBy: user.id });
+
   const submittedPowers = {
     weapon: str(form, "weapon"), personalPower: str(form, "personalPower"),
     techniques: str(form, "techniques"), object: str(form, "object"), maskControl,
@@ -112,8 +126,9 @@ export async function saveBleachCharacter(form: FormData) {
     profile: Object.fromEntries(["age", "appearance", "personality", "history", "affiliation"].map((key) => [key, str(form, key)])),
     resource,
     powers,
+    customPowers,
     unlockedForms: isMaster
-      ? (powers.zanpakutoStage === "bankai" ? ["shikai", "bankai"] : powers.zanpakutoStage === "shikai" ? ["shikai"] : [])
+      ? [...new Set([...(previous.unlockedForms ?? []), ...(powers.zanpakutoStage === "bankai" ? ["shikai", "bankai"] : powers.zanpakutoStage === "shikai" ? ["shikai"] : [])])]
       : (previous.unlockedForms ?? []),
     progression: { level, xp },
     racial: { attribute: trait.attribute, bonus: trait.bonus, passive: trait.passive },
@@ -169,6 +184,7 @@ export async function activateBleachTechnique(form: FormData) {
   const result = useBleachTechnique(state, techniqueId);
   if (!result.ok) redirect(`/campanha/${campaign}?msg=technique-failed`);
 
+  const combatEffect = resolveBleachTechniqueCombat(result.state, techniqueId);
   const updatedSheet = {
     ...sheet,
     resource: result.state.resource,
@@ -176,6 +192,7 @@ export async function activateBleachTechnique(form: FormData) {
     formDurations: result.state.formDurations,
     conditions: result.state.conditions,
     lastTechnique: { id: techniqueId, usedAt: new Date().toISOString(), message: result.message },
+    lastCombatEffect: combatEffect.ok ? combatEffect : null,
   };
   const { error } = await db.from("characters").update({ sheet: updatedSheet })
     .eq("id", characterId).eq("campaign_id", campaign);

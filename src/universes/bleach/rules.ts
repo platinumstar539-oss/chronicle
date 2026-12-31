@@ -200,6 +200,7 @@ export const BLEACH_TECHNIQUES = {
     {id:"bakudo",name:"Bakudō",cost:3,action:"Principal",effect:"Alvo faz teste resistido; em falha fica Imobilizado até o fim do próximo turno."},
     {id:"shikai-release",name:"Liberar Shikai",cost:3,action:"Rápida",effect:"Ativa o efeito pessoal da Zanpakutō por uma cena; requer Shikai desbloqueado."},
     {id:"bankai-release",name:"Liberar Bankai",cost:6,action:"Rápida",effect:"Ativa o Bankai por uma cena; requer Bankai conquistado e aprovado pelo Mestre."},
+    {id:"vollstandig-release",name:"Ativar Vollständig",cost:6,action:"Rápida",effect:"Ativa a forma Vollständig por uma cena; exige marco aprovado pelo Mestre."},
   ],
   quincy: [
     {id:"spirit-arrow",name:"Heilig Pfeil",cost:1,action:"Principal",effect:"Ataque à distância; dano 1d8 + Percepção."},
