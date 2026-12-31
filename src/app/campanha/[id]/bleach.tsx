@@ -82,6 +82,7 @@ export async function BleachCampaign({ id, name, gm, userId, owner, canCreate, m
             {sheet.condition==="fullbringer"&&<p><b>Fullbring:</b> {sheet.powers?.object||"Objeto não definido"} · {sheet.powers?.fullbring||"Manifestação não registrada"}</p>}
             {sheet.condition==="vizard"&&<p><b>Máscara Vizard:</b> Controle {sheet.powers?.maskControl??0}/3 · {sheet.powers?.vizardLimits||"Limitações não registradas"}</p>}
             {sheet.lastTechnique && <p role="status"><b>Última técnica:</b> {sheet.lastTechnique.message}</p>}
+            {sheet.lastCombatEffect?.ok && <p className="border-l-2 border-accent pl-3 text-sm"><b>Resultado mecânico:</b> {sheet.lastCombatEffect.success?"Sucesso":"Falha"} · Total {sheet.lastCombatEffect.total}{sheet.lastCombatEffect.damage?` · Dano ${sheet.lastCombatEffect.damage}`:""}{sheet.lastCombatEffect.healing?` · Cura ${sheet.lastCombatEffect.healing}`:""}{sheet.lastCombatEffect.defenseBonus?` · Defesa +${sheet.lastCombatEffect.defenseBonus}`:""}{sheet.lastCombatEffect.condition?` · Condição: ${sheet.lastCombatEffect.condition}`:""}{sheet.lastCombatEffect.movementMeters?` · Movimento ${sheet.lastCombatEffect.movementMeters} m`:""}</p>}
             <p><b>História:</b> {sheet.profile?.history || "Não registrada"}</p>
           </div>
 
