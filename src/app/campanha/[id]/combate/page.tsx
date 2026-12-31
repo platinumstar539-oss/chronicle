@@ -1,10 +1,10 @@
+import { requireCampaignManager } from "@/lib/campaign-access";
 import { Refresh } from "@/components/refresh";
-import { createClient } from "@/lib/supabase/server";
 import { addCharacter, addEnemy, endCombat, nextTurn, updateCombatant } from "../../../combat-actions";
 const effects = { cansado: "Cansado: -2 em testes físicos exigentes", atordoado: "Atordoado: dificuldade em ações complexas", imobilizado: "Imobilizado: não se movimenta normalmente", ferido: "Ferido: penalidade conforme a gravidade", exausto: "Exausto: capacidade física reduzida", desorientado: "Desorientado: penalidade em percepção", "instável": "Instável: dificuldade para controlar movimentos" };
 export default async function Combat({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const db = await createClient();
+  const db = await requireCampaignManager(id);
   const { data: gm } = await db.rpc("has_role", { c: id, roles: ["owner", "master"] });
   const { data: list } = await db.from("combatants").select().eq("campaign_id", id).order("initiative", { ascending: false }).order("id");
   const { data: state } = await db.from("combat_state").select("round").eq("campaign_id", id).maybeSingle();
