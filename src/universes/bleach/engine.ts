@@ -4,6 +4,7 @@ import {
   BLEACH_TECHNIQUES,
   type BleachOrigin,
 } from "./rules";
+import { resolveBleachCombatEffect } from "./systems";
 
 export type BleachCondition = "fullbringer" | "vizard" | "arrancar";
 export type BleachResourceState = { name: string; current: number; max: number };
@@ -166,4 +167,24 @@ export function awardBleachXp(state: BleachCombatState, amount: number): BleachC
 export function applyBleachRacialTrait(origin: BleachOrigin, base: Record<string, number>) {
   const trait = BLEACH_RACIAL_TRAIT_BY_ORIGIN[origin];
   return { ...base, [trait.attribute]: (base[trait.attribute] ?? 0) + trait.bonus };
+}
+
+export function resolveBleachTechniqueCombat(state: BleachCombatState, techniqueId: string, targetDefense = 10) {
+ const map: Record<string,{kind:"attack"|"defense"|"heal"|"control"|"movement";attribute:string;skill?:string;baseDamage?:number;baseHealing?:number;defenseBonus?:number;condition?:string;movementMeters?:number;description:string}> = {
+  "basic-zanjutsu":{kind:"attack",attribute:"forca",skill:"zanjutsu",baseDamage:6,description:"Corte de Zanpakutō."},
+  "hado-basic":{kind:"attack",attribute:"controleEspiritual",skill:"kido",baseDamage:8,description:"Hadō."},
+  bakudo:{kind:"control",attribute:"controleEspiritual",skill:"kido",condition:"Imobilizado",description:"Bakudō: contenção."},
+  "spirit-arrow":{kind:"attack",attribute:"percepcao",skill:"pontaria",baseDamage:8,description:"Heilig Pfeil."},
+  cero:{kind:"attack",attribute:"presenca",baseDamage:10,description:"Cero."},
+  "hollow-cero":{kind:"attack",attribute:"presenca",baseDamage:10,description:"Cero Vizard."},
+  regeneration:{kind:"heal",attribute:"resistencia",baseHealing:6,description:"Regeneração Hollow."},
+  "fullbring-guard":{kind:"defense",attribute:"resistencia",defenseBonus:6,description:"Defesa do Fullbring."},
+  shunpo:{kind:"movement",attribute:"agilidade",skill:"hoho",movementMeters:12,description:"Shunpo."},
+  sonido:{kind:"movement",attribute:"agilidade",movementMeters:12,description:"Sonído."},
+  hirenkyaku:{kind:"movement",attribute:"agilidade",skill:"reishi",movementMeters:12,description:"Hirenkyaku."},
+ };
+ const rule=map[techniqueId]; if(!rule) return {ok:false as const,message:"Esta técnica usa efeito narrativo aprovado pelo Mestre."};
+ const check=rollBleachCheck(state,rule.attribute,rule.skill,20,rule.kind==="attack"?targetDefense:10);
+ const result=resolveBleachCombatEffect({...rule,roll:check.natural,attribute:state.attributes[rule.attribute]??0,skill:rule.skill?state.skills?.[rule.skill]??0:0,defense:targetDefense});
+ return {ok:true as const,...result};
 }
