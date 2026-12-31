@@ -8,7 +8,6 @@ export const BLEACH_ORIGINS = [
   { id: "shinigami", label: "Shinigami", description: "Almas com poderes espirituais que atuam como ceifadores e protetores do equilíbrio entre mundos." },
   { id: "quincy", label: "Quincy", description: "Humanos espiritualmente conscientes que manipulam partículas espirituais (reishi)." },
   { id: "hollow", label: "Hollow", description: "Almas que perderam o coração e se tornaram espíritos predatórios; possuem caminhos evolutivos próprios." },
-  { id: "fullbringer", label: "Fullbringer", description: "Humanos capazes de manifestar Fullbring por meio de sua ligação com objetos e matéria." },
   { id: "human", label: "Humano espiritualmente desperto", description: "Humano com percepção ou capacidades espirituais; não equivale automaticamente a uma das origens acima." },
 ] as const;
 export type BleachOrigin = typeof BLEACH_ORIGINS[number]["id"];
