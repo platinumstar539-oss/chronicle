@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { addMember } from "../../campaign-actions";
-import { saveBleachCharacter } from "../../bleach-actions";
+import { setApproved } from "../../campaign-actions";
 import { CharacterImageUpload } from "@/components/character-image-upload";
 import { BleachSheetForm } from "./bleach-sheet-form";
 import { BLEACH_RACIAL_TRAIT_BY_ORIGIN } from "@/universes/bleach/rules";
@@ -15,7 +15,7 @@ export async function BleachCampaign({id,name,gm,userId,owner,canCreate}:{id:str
  <p><b>Passiva racial:</b> {trait?.passive.name??"—"} — {trait?.passive.description??""}</p><p><b>Atributos finais:</b> {Object.entries(a).map(([k,v])=>`${k} ${v}`).join(" · ")}</p><p><b>Recurso:</b> {s.resource?.name??"—"} {s.resource?.current??0}/{s.resource?.max??0}</p><p><b>Poder:</b> {s.powers?.personalPower||"Não registrado"}</p><p><b>Técnicas:</b> {s.powers?.techniques||"Não registradas"}</p><p><b>História:</b> {s.profile?.history||"Não registrada"}</p></div>
  {(c.owner_id===userId||gm)&&<CharacterImageUpload campaignId={id} characterId={c.id} initialUrl={c.image_url}/>}
  {(c.owner_id===userId||gm)&&<details className="mt-4 border-t border-muted pt-3"><summary className="cursor-pointer underline">Editar ficha</summary><BleachSheetForm campaign={id} character={c} gm={gm}/></details>}
- {gm&&<form action={saveBleachCharacter} className="mt-3"><input type="hidden" name="campaign" value={id}/><input type="hidden" name="id" value={c.id}/><input type="hidden" name="approved" value={String(!c.approved)}/><button className="underline">Aprovação é gerenciada pelo mestre na próxima revisão</button></form>}
+ {gm&&<form action={setApproved} className="mt-3"><input type="hidden" name="campaign" value={id}/><input type="hidden" name="id" value={c.id}/><button name="approved" value={String(!c.approved)} className="underline">{c.approved?"Retirar aprovação":"Aprovar ficha"}</button></form>}
  </details>})}</section>
  {canCreate&&<details className="card mt-8"><summary className="cursor-pointer font-display text-3xl">Criar personagem</summary><BleachSheetForm campaign={id} gm={gm}/></details>}
  </main>;
