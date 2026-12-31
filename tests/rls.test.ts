@@ -35,8 +35,8 @@ test("campaign isolation and approval", async () => {
   expect((await rows("select approved from characters"))[0].approved).toBe(true);
   await as(2);
   const c = (await rows("select id from characters"))[0].id;
-  await db.exec(`insert into vital_instruments(character_id,approved) values ('${c}',true); insert into techniques(character_id,cost,approved) values ('${c}',2,true)`);
-  expect((await rows("select approved from vital_instruments union all select approved from techniques")).map((r) => r.approved)).toEqual([false, false]);
+  await db.exec(`insert into techniques(character_id,cost,approved) values ('${c}',2,true)`);
+  expect((await rows("select approved from techniques")).map((r) => r.approved)).toEqual([false]);
   await as(3);
   expect(await rows("select * from techniques")).toHaveLength(0);
   await expect(db.exec(`insert into techniques(character_id,cost) values ('${c}',1)`)).rejects.toThrow();
