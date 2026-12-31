@@ -1,8 +1,8 @@
-import { createClient } from "@/lib/supabase/server";
+import { requireCampaignManager } from "@/lib/campaign-access";
 import { addEntry, removeEntry } from "../../../table-actions";
 export default async function Journal({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const db = await createClient();
+  const db = await requireCampaignManager(id);
   const { data: gm } = await db.rpc("has_role", { c: id, roles: ["owner", "master"] });
   const { data: list } = await db.from("entries").select().eq("campaign_id", id).order("created_at", { ascending: false });
   const hidden = <input type="hidden" name="campaign" value={id} />;
