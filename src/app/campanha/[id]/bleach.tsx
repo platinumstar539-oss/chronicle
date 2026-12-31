@@ -21,12 +21,14 @@ const feedback: Record<string, string> = {
 export async function BleachCampaign({ id, name, gm, userId, owner, canCreate, msg }: {
   id: string; name: string; gm: boolean; userId: string; owner: boolean; canCreate: boolean; msg?: string;
 }) {
-  const { data } = await (await createClient()).from("characters")
-    .select("id,name,owner_id,approved,image_url,sheet").eq("campaign_id", id).order("name");
+  const db=await createClient();
+  let query=db.from("characters").select("id,name,owner_id,approved,image_url,sheet").eq("campaign_id",id);
+  if(!gm)query=query.eq("owner_id",userId);
+  const {data}=await query.order("name");
   const characters = (data ?? []) as Row[];
 
   return <main className="mx-auto max-w-5xl px-6 py-10">
-    <CampaignHeader name={name} universe="bleach" actions={[{href:`/campanha/${id}/regras`,label:"Livro de regras",detail:"Regras, raças e técnicas espirituais"},{href:`/campanha/${id}/combate`,label:"Combate",detail:"Encontros, turnos e combatentes"}]}>
+    <CampaignHeader name={name} universe="bleach" actions={gm?[{href:`/campanha/${id}/regras`,label:"Livro de regras",detail:"Regras, raças e técnicas espirituais"},{href:`/campanha/${id}/combate`,label:"Combate",detail:"Encontros, turnos e combatentes"}]:[]}>
       {owner?<form action={addMember} className="flex flex-col gap-3 sm:flex-row sm:items-center"><input type="hidden" name="campaign" value={id}/><label className="min-w-0 flex-1 text-sm text-muted">E-mail do participante<input name="email" type="email" required placeholder="nome@exemplo.com" className="mt-1 block w-full"/></label><button className="min-h-10 border border-accent px-4 py-2 font-semibold transition hover:bg-accent hover:text-black">+ Adicionar participante</button></form>:<p className="text-sm text-muted">Apenas o responsável pela campanha pode convidar participantes.</p>}
     </CampaignHeader>
     {msg && feedback[msg] && <p role="status" className="card mb-5">{feedback[msg]}</p>}
