@@ -13,9 +13,13 @@ import { BleachCampaign } from "./bleach";
 import { CampaignHeader } from "./campaign-header";
 export default async function Campaign({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{msg?:string}>}) {
  const locale=toLocale((await cookies()).get("locale")?.value),t=dictionaries[locale];const {id}=await params;const {msg}=await searchParams;
- const db=await createClient();const {data:{user}}=await db.auth.getUser();if(!user)redirect("/entrar");
- const {data:campaign}=await db.from("campaigns").select().eq("id",id).single();if(!campaign)notFound();
- const {data:me}=await db.from("campaign_members").select("role").eq("campaign_id",id).eq("user_id",user.id).single();if(!me)notFound();
+ const db=await createClient();
+ const [{data:{user}},{data:campaign}]=await Promise.all([
+  db.auth.getUser(),
+  db.from("campaigns").select("id,name,universe_id").eq("id",id).maybeSingle(),
+ ]);
+ if(!user)redirect("/entrar");if(!campaign)notFound();
+ const {data:me}=await db.from("campaign_members").select("role").eq("campaign_id",id).eq("user_id",user.id).maybeSingle();if(!me)notFound();
  if(campaign.universe_id==="bleach")return <BleachCampaign id={id} name={campaign.name} gm={me.role==="owner"||me.role==="master"} userId={user.id} owner={me.role==="owner"} canCreate={me.role!=="observer"} msg={msg}/>;
  if(campaign.universe_id==="hunter-x-hunter")return <HunterCampaign id={id} name={campaign.name} gm={me.role==="owner"||me.role==="master"} userId={user.id} owner={me.role==="owner"} canCreate={me.role!=="observer"}/>;
  const {data:characters}=await db.from("characters").select().eq("campaign_id",id).order("name");const gm=me.role==="owner"||me.role==="master";
