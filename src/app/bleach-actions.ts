@@ -161,6 +161,7 @@ export async function activateBleachTechnique(form: FormData) {
     activeForms: sheet.activeForms ?? [],
     formDurations: sheet.formDurations ?? {},
     conditions: sheet.conditions ?? [],
+    unlockedForms: sheet.unlockedForms ?? [],
   };
   const result = useBleachTechnique(state, techniqueId);
   if (!result.ok) redirect(`/campanha/${campaign}?msg=technique-failed`);
