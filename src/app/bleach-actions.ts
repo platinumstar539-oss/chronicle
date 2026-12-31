@@ -2,37 +2,106 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { BLEACH_ATTRIBUTES, BLEACH_RACIAL_TRAIT_BY_ORIGIN, BLEACH_SKILLS } from "@/universes/bleach/rules";
-const str=(f:FormData,k:string)=>String(f.get(k)??"").trim();
-const num=(f:FormData,k:string,d=0)=>{const n=Number(f.get(k));return Number.isFinite(n)?Math.trunc(n):d;};
-export async function saveBleachCharacter(f:FormData) {
- const campaign=str(f,"campaign"),id=str(f,"id"),name=str(f,"name"),origin=str(f,"origin");
- const db=await createClient(),{data:{user}}=await db.auth.getUser();if(!user)redirect("/entrar");
- const {data:member}=await db.from("campaign_members").select("role").eq("campaign_id",campaign).eq("user_id",user.id).maybeSingle();
- if(!member||member.role==="observer")redirect("/painel");
- const gm=member.role==="owner"||member.role==="master";
- const {data:campaignRow}=await db.from("campaigns").select("universe_id").eq("id",campaign).maybeSingle();
- if(campaignRow?.universe_id!=="bleach")redirect("/painel");
- let previous:any={};
- if(id){const {data:existing}=await db.from("characters").select("owner_id,campaign_id,sheet").eq("id",id).maybeSingle();if(!existing||existing.campaign_id!==campaign||(!gm&&existing.owner_id!==user.id))redirect(`/campanha/${campaign}?msg=forbidden`);previous=existing.sheet??{};}
- if(!["shinigami","quincy","human","hollow"].includes(origin))redirect(`/campanha/${campaign}?msg=invalid`);
- const trait=(BLEACH_RACIAL_TRAIT_BY_ORIGIN as any)[origin];
- const baseAttributes=Object.fromEntries(BLEACH_ATTRIBUTES.map(k=>[k,num(f,k,1)])) as Record<string,number>;
- const valid=Object.values(baseAttributes).every(v=>Number.isInteger(v)&&v>=0&&v<=(gm?10:5)) && (gm||Object.values(baseAttributes).reduce((a,b)=>a+b,0)<=14);
- const skills=Object.fromEntries(BLEACH_SKILLS.map(([k])=>[k,num(f,k,0)]));
- if(!name||name.length>80||!valid||Object.values(skills).some(v=>!Number.isInteger(v)||v<0||v>(gm?10:5)))redirect(`/campanha/${campaign}?msg=invalid`);
- const attributes={...baseAttributes,[trait.attribute]:baseAttributes[trait.attribute]+trait.bonus};
- const condition=str(f,"condition");
- const compatible=(!condition)||(condition==="fullbringer"&&origin==="human")||(condition==="vizard"&&origin==="shinigami")||(condition==="arrancar"&&origin==="hollow");
- if(!compatible)redirect(`/campanha/${campaign}?msg=invalid`);
- const sheet={...previous,system:"bleach",origin,condition,baseAttributes,attributes,skills,
-  profile:Object.fromEntries(["age","appearance","personality","history","affiliation"].map(k=>[k,str(f,k)])),
-  resource:{name:({shinigami:"Reiryoku",quincy:"Reishi",human:"Foco",hollow:"Instinto"} as Record<string,string>)[origin],current:num(f,"resourceCurrent",10),max:10+((baseAttributes[({shinigami:"controleEspiritual",quincy:"percepcao",human:"intelecto",hollow:"resistencia"} as Record<string,string>)[origin]]??1)*3)+Math.max(1,num(f,"level",1))},
-  powers:{weapon:str(f,"weapon"),personalPower:str(f,"personalPower"),techniques:str(f,"techniques"),object:str(f,"object"),maskControl:num(f,"maskControl",0)},
-  progression:{level:gm?Math.max(1,num(f,"level",1)):(previous.progression?.level??1),xp:gm?Math.max(0,num(f,"xp",0)):(previous.progression?.xp??0)},
-  racial:{attribute:trait.attribute,bonus:trait.bonus,passive:trait.passive}
- };
- const result=id?await db.from("characters").update({name,sheet}).eq("id",id).eq("campaign_id",campaign):await db.from("characters").insert({name,sheet,campaign_id:campaign,owner_id:user.id});
- if(result.error)console.error("Bleach sheet save:",result.error.message);
- revalidatePath(`/campanha/${campaign}`);redirect(`/campanha/${campaign}?msg=${result.error?"failed":"saved"}`);
+import { BLEACH_ATTRIBUTES, BLEACH_RACIAL_TRAIT_BY_ORIGIN, BLEACH_SKILLS, type BleachOrigin } from "@/universes/bleach/rules";
+import { applyBleachRacialTrait, normalizeBleachResource } from "@/universes/bleach/engine";
+
+const str = (f: FormData, key: string) => String(f.get(key) ?? "").trim();
+const num = (f: FormData, key: string, fallback = 0) => {
+  const value = Number(f.get(key));
+  return Number.isFinite(value) ? Math.trunc(value) : fallback;
+};
+
+export async function saveBleachCharacter(form: FormData) {
+  const campaign = str(form, "campaign");
+  const id = str(form, "id");
+  const name = str(form, "name");
+  const originValue = str(form, "origin");
+  const origins: BleachOrigin[] = ["shinigami", "quincy", "human", "hollow"];
+
+  const db = await createClient();
+  const { data: { user } } = await db.auth.getUser();
+  if (!user) redirect("/entrar");
+
+  const { data: member } = await db.from("campaign_members")
+    .select("role").eq("campaign_id", campaign).eq("user_id", user.id).maybeSingle();
+  if (!member || member.role === "observer") redirect("/painel");
+  const isMaster = member.role === "owner" || member.role === "master";
+
+  const { data: campaignRow } = await db.from("campaigns")
+    .select("universe_id").eq("id", campaign).maybeSingle();
+  if (campaignRow?.universe_id !== "bleach") redirect("/painel");
+
+  let previous: Record<string, any> = {};
+  if (id) {
+    const { data: existing } = await db.from("characters")
+      .select("owner_id,campaign_id,sheet").eq("id", id).maybeSingle();
+    if (!existing || existing.campaign_id !== campaign || (!isMaster && existing.owner_id !== user.id)) {
+      redirect(`/campanha/${campaign}?msg=forbidden`);
+    }
+    previous = existing.sheet ?? {};
+  }
+
+  if (!origins.includes(originValue as BleachOrigin)) redirect(`/campanha/${campaign}?msg=invalid`);
+  const origin = originValue as BleachOrigin;
+  const trait = BLEACH_RACIAL_TRAIT_BY_ORIGIN[origin];
+  const baseAttributes = Object.fromEntries(BLEACH_ATTRIBUTES.map((key) => [key, num(form, key, 1)])) as Record<string, number>;
+  const attributeValues = Object.values(baseAttributes);
+  const attributesAreValid = attributeValues.every((value) =>
+    Number.isInteger(value) && value >= 0 && value <= (isMaster ? 10 : 5)
+  ) && (isMaster || attributeValues.reduce((sum, value) => sum + value, 0) <= 14);
+
+  const skills = Object.fromEntries(BLEACH_SKILLS.map(([key]) => [key, num(form, key, 0)]));
+  const skillsAreValid = Object.values(skills).every((value) =>
+    Number.isInteger(value) && value >= 0 && value <= (isMaster ? 10 : 5)
+  );
+  if (!name || name.length > 80 || !attributesAreValid || !skillsAreValid) {
+    redirect(`/campanha/${campaign}?msg=invalid`);
+  }
+
+  const conditionValue = str(form, "condition");
+  const validCondition =
+    !conditionValue ||
+    (conditionValue === "fullbringer" && origin === "human") ||
+    (conditionValue === "vizard" && origin === "shinigami") ||
+    (conditionValue === "arrancar" && origin === "hollow");
+  if (!validCondition) redirect(`/campanha/${campaign}?msg=invalid`);
+
+  const attributes = applyBleachRacialTrait(origin, baseAttributes);
+  const level = isMaster
+    ? Math.max(1, Math.min(10, num(form, "level", 1)))
+    : Math.max(1, Math.min(10, previous.progression?.level ?? 1));
+  const xp = isMaster
+    ? Math.max(0, num(form, "xp", 0))
+    : Math.max(0, previous.progression?.xp ?? 0);
+  const resource = normalizeBleachResource(origin, attributes, level, num(form, "resourceCurrent", 10));
+  const maskControl = Math.max(0, Math.min(3, num(form, "maskControl", 0)));
+
+  const sheet = {
+    ...previous,
+    system: "bleach",
+    origin,
+    condition: conditionValue,
+    baseAttributes,
+    attributes,
+    skills,
+    profile: Object.fromEntries(["age", "appearance", "personality", "history", "affiliation"].map((key) => [key, str(form, key)])),
+    resource,
+    powers: {
+      weapon: str(form, "weapon"),
+      personalPower: str(form, "personalPower"),
+      techniques: str(form, "techniques"),
+      object: str(form, "object"),
+      maskControl,
+    },
+    progression: { level, xp },
+    racial: { attribute: trait.attribute, bonus: trait.bonus, passive: trait.passive },
+  };
+
+  const result = id
+    ? await db.from("characters").update({ name, sheet }).eq("id", id).eq("campaign_id", campaign)
+    : await db.from("characters").insert({ name, sheet, campaign_id: campaign, owner_id: user.id });
+
+  if (result.error) console.error("Bleach sheet save:", result.error.message);
+  revalidatePath(`/campanha/${campaign}`);
+  redirect(`/campanha/${campaign}?msg=${result.error ? "failed" : "saved"}`);
 }
