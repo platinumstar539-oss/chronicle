@@ -4,7 +4,7 @@ import { dictionaries, toLocale } from "@/i18n";
 import { createClient } from "@/lib/supabase/server";
 import { AnimeCampaignCover } from "@/components/anime-campaigns";
 import { createCampaign } from "../campaign-actions";
-import { createInvite, logout, revokeInvite } from "../auth-actions";
+import { createInvite, revokeInvite } from "../auth-actions";
 export default async function Panel() {
   const t = dictionaries[toLocale((await cookies()).get("locale")?.value)];
   const db = await createClient();
@@ -16,8 +16,14 @@ export default async function Panel() {
   const host = (await headers()).get("host") ?? "";
   const origin = `${host.startsWith("localhost") ? "http" : "https"}://${host}`;
   return <main className="mx-auto max-w-4xl px-6 py-10">
-    <form action={logout} className="flex justify-between gap-4"><span>{user.email}</span><button className="underline">{t.logout}</button></form>
-    <h1 className="mt-10 font-display text-5xl">{t.panel}</h1><a href="/regras" className="mt-3 inline-block underline">Regras / Rules</a>
+    <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+      <div><p className="text-xs font-semibold tracking-[.25em] text-accent">CHRONICLE MULTIVERSE</p><h1 className="mt-2 font-display text-5xl">{t.panel}</h1></div>
+      <a href="/conta" className="group flex items-center gap-3 border border-white/20 bg-black/50 px-4 py-3 transition hover:border-accent">
+        <span className="grid size-10 place-items-center bg-white text-xl font-bold text-black">C</span>
+        <span className="flex flex-col"><span className="text-xs uppercase tracking-widest text-muted">Área pessoal</span><strong className="font-display text-xl">Minha conta</strong></span>
+        <span className="ml-2 text-accent transition group-hover:translate-x-1">→</span>
+      </a>
+    </div>
     <section className="card mt-8 !p-4 sm:!p-6">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div><p className="text-xs font-semibold tracking-[.25em] text-accent">CHRONICLE MULTIVERSE</p><h2 className="font-display text-4xl">{t.campaigns}</h2></div>
