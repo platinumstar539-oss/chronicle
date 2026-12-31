@@ -18,6 +18,7 @@ export default async function Panel() {
   return <main className="mx-auto max-w-4xl px-6 py-10">
     <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
       <div><p className="text-xs font-semibold tracking-[.25em] text-accent">CHRONICLE MULTIVERSE</p><h1 className="mt-2 font-display text-5xl">{t.panel}</h1></div>
+      {admin&&<a href="/administracao" className="group flex items-center gap-3 border border-accent/70 bg-black/50 px-4 py-3 transition hover:bg-accent/10"><span className="grid size-10 place-items-center border border-accent text-accent"><span className="text-xl">⚙</span></span><span className="flex flex-col"><span className="text-xs uppercase tracking-widest text-muted">Acesso exclusivo</span><strong className="font-display text-xl">Administração</strong></span><span className="ml-2 text-accent">→</span></a>}
       <a href="/conta" className="group flex items-center gap-3 border border-white/20 bg-black/50 px-4 py-3 transition hover:border-accent">
         <span className="grid size-10 place-items-center bg-white text-xl font-bold text-black">C</span>
         <span className="flex flex-col"><span className="text-xs uppercase tracking-widest text-muted">Área pessoal</span><strong className="font-display text-xl">Minha conta</strong></span>
