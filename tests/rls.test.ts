@@ -6,8 +6,11 @@ test("campaign isolation and approval", async () => {
   const db = new PGlite();
   // Simula o mínimo do Supabase Auth.
   await db.exec(`create role authenticated; create schema auth; create table auth.users(id uuid primary key, email text, raw_user_meta_data jsonb);
-    create function auth.uid() returns uuid language sql as $$ select nullif(current_setting('app.uid',true),'')::uuid $$;
-    grant usage on schema auth to authenticated;`);
+    create function auth.uid() returns uuid language sql as $ select nullif(current_setting('app.uid',true),'')::uuid $;
+    create schema storage;
+    create table storage.buckets(id text primary key, name text not null, public boolean not null default false, file_size_limit bigint, allowed_mime_types text[]);
+    create table storage.objects(id uuid primary key default gen_random_uuid(), bucket_id text not null, name text not null default '', owner_id uuid);
+    grant usage on schema auth, storage to authenticated;`);
   for (const f of readdirSync("supabase/migrations").sort()) await db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
   await db.exec(`insert into invitations(code) values ('1'),('2'),('3');
     insert into auth.users select ('00000000-0000-0000-0000-00000000000'||n)::uuid, 'a@b', jsonb_build_object('invite',n::text) from generate_series(1,3) n;
