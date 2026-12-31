@@ -7,7 +7,7 @@
 export type BleachCharacter = {
   id: string;
   name: string;
-  origin: "shinigami" | "quincy" | "fullbringer" | "human" | "hollow";
+  origin: "shinigami" | "quincy" | "human" | "hollow";
   affiliation: string;
   role: string;
   profile: string;
@@ -54,7 +54,7 @@ export const BLEACH_CHARACTERS: BleachCharacter[] = [
     mechanicalStatus: "referencia-narrativa"
   },
   {
-    id: "yasutora-sado", name: "Yasutora Sado (Chad)", origin: "fullbringer",
+    id: "yasutora-sado", name: "Yasutora Sado (Chad)", origin: "human",
     affiliation: "Mundo dos Vivos",
     role: "Humano com poderes de Fullbring",
     profile: "Calmo, leal e protetor. Evita conflitos desnecessários e usa sua força para defender quem considera importante.",
