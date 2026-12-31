@@ -11,7 +11,10 @@ test("campaign isolation and approval", async () => {
     create table storage.buckets(id text primary key, name text not null, public boolean not null default false, file_size_limit bigint, allowed_mime_types text[]);
     create table storage.objects(id uuid primary key default gen_random_uuid(), bucket_id text not null, name text not null default '', owner_id uuid);
     grant usage on schema auth, storage to authenticated;`);
-  for (const f of readdirSync("supabase/migrations").sort()) await db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
+  for (const f of readdirSync("supabase/migrations").sort()) {
+    try { await db.exec(readFileSync(`supabase/migrations/${f}`, "utf8")); }
+    catch (error) { throw new Error(`Migration ${f} failed: ${String(error)}`); }
+  }
   await db.exec(`insert into invitations(code) values ('1'),('2'),('3');
     insert into auth.users select ('00000000-0000-0000-0000-00000000000'||n)::uuid, 'a@b', jsonb_build_object('invite',n::text) from generate_series(1,3) n;
     set role authenticated;`);
