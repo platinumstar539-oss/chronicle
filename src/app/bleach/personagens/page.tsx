@@ -2,6 +2,7 @@ import { art } from "@/components/art";
 import { GalleryImageUpload } from "@/components/gallery-image-upload";
 import { createClient } from "@/lib/supabase/server";
 import { BLEACH_CHARACTERS } from "@/universes/bleach/characters";
+import { BLEACH_SKILLS } from "@/universes/bleach/rules";
 
 const originLabels: Record<string, string> = {
   shinigami: "Shinigami",
@@ -90,6 +91,15 @@ export default async function BleachCharactersPage() {
                 <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
                   {character.techniques.map((item) => <li key={item}>{item}</li>)}
                 </ul>
+                <h3 className="mt-5 font-semibold">Perícias</h3>
+                <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
+                  {BLEACH_SKILLS.map(([key, label]) => (
+                    <div key={key} className="flex items-center justify-between gap-2 border-b border-muted/50 pb-1 text-sm">
+                      <dt className="text-muted">{label}</dt>
+                      <dd className="font-semibold tabular-nums">{character.skills[key] ?? 0}</dd>
+                    </div>
+                  ))}
+                </dl>
                 <p className="mt-4 text-sm"><b>Uso em campanha:</b> {character.campaignUse}</p>
                 <p className="mt-3 text-xs text-muted">
                   Os valores representam esta versão do personagem e podem ser ajustados pelo Mestre conforme a continuidade escolhida.
