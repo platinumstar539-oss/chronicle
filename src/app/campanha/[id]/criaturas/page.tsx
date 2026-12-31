@@ -1,9 +1,9 @@
-import { createClient } from "@/lib/supabase/server";
+import { requireCampaignManager } from "@/lib/campaign-access";
 import { addCreature, creatureAction } from "../../../extra-actions";
 const fields = [["local", "Localização"], ["comportamento", "Comportamento"], ["vitalidade", "Vitalidade-base"], ["defesa", "Defesa"], ["movimento", "Movimento"], ["ataque", "Ataque"], ["dano", "Dano"], ["habilidades", "Habilidades"], ["resistencias", "Resistências"], ["fraquezas", "Fraquezas"], ["xp", "XP"], ["recompensas", "Recompensas"]];
 export default async function Creatures({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const db = await createClient();
+  const db = await requireCampaignManager(id);
   const { data: gm } = await db.rpc("has_role", { c: id, roles: ["owner", "master"] });
   const { data: list } = await db.from("creatures").select().eq("campaign_id", id).order("name");
   const hidden = <input type="hidden" name="campaign" value={id} />;
