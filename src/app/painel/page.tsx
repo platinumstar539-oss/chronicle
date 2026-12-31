@@ -31,7 +31,7 @@ export default async function Panel() {
         <span className="text-sm text-muted">{campaigns?.length ?? 0} campanha(s)</span>
       </div>
       {campaigns?.length ? <div className="grid gap-3 sm:grid-cols-2">
-        {campaigns.map(c=><a key={c.id} href={`/campanha/${c.id}`} className="flex min-w-0 gap-4 border border-white/15 bg-black/40 p-3 transition hover:border-accent">
+        {campaigns.map((c: { id: string; name: string; universe_id: string })=><a key={c.id} href={`/campanha/${c.id}`} className="flex min-w-0 gap-4 border border-white/15 bg-black/40 p-3 transition hover:border-accent">
           <AnimeCampaignCover universe={c.universe_id}/>
           <span className="flex min-w-0 flex-col justify-center"><strong className="font-display text-2xl leading-tight">{c.name}</strong><span className="mt-1 text-xs uppercase tracking-wider text-muted">{c.universe_id === "hunter-x-hunter" ? "Hunter × Hunter" : c.universe_id === "blue-lock" ? "Blue Lock" : c.universe_id === "bleach" ? "Bleach" : c.universe_id === "livre" ? "Sistema livre" : "Gachiakuta"}</span><span className="mt-3 text-sm text-accent">Abrir campanha →</span></span>
         </a>)}
