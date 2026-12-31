@@ -37,6 +37,7 @@ export default async function BleachCharactersPage() {
         Fichas mecânicas de referência para o Mestre. Os valores são adaptações de campanha,
         não números oficiais. Personagens canônicos podem ultrapassar os limites de criação dos jogadores.
       </p>
+      <p className="mt-4"><a className="text-accent underline" href="/bleach/shinigami">Abrir regras completas do Caminho Shinigami →</a></p>
       <p className="mt-3 border-l-4 border-accent pl-4 text-sm">
         Ichigo Kurosaki foi intencionalmente excluído: nesta campanha, os protagonistas são os personagens dos jogadores.
       </p>
