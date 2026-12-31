@@ -16,7 +16,7 @@ export default async function Campaign({params,searchParams}:{params:Promise<{id
  const {data:me}=await db.from("campaign_members").select("role").eq("campaign_id",id).eq("user_id",user.id).single();if(!me)notFound();
  if(campaign.universe_id==="hunter-x-hunter")return <HunterCampaign id={id} name={campaign.name} gm={me.role==="owner"||me.role==="master"} userId={user.id} owner={me.role==="owner"} canCreate={me.role!=="observer"}/>;
  const {data:characters}=await db.from("characters").select().eq("campaign_id",id).order("name");const gm=me.role==="owner"||me.role==="master";
- if(campaign.universe_id!=="gachiakuta")return <FreeCampaign id={id} name={campaign.name} owner={me.role==="owner"} gm={gm} userId={user.id} msg={msg}/>;
+ if(campaign.universe_id!=="gachiakuta")return <FreeCampaign id={id} name={campaign.name} owner={me.role==="owner"} gm={gm} userId={user.id} canCreate={me.role!=="observer"} msg={msg}/>;
  const message=msg==="added"?t.added:msg==="noAccount"?t.noAccount:msg==="invalid"?t.invalidSheet:msg==="saved"?t.saved:msg==="failed"?t.failed:msg==="forbidden"?"Você não tem permissão para editar esta ficha.":null;
  return <main className="mx-auto max-w-2xl px-6 py-10"><a href="/painel" className="underline">{t.panel}</a><h1 className="mt-6 font-display text-5xl">{campaign.name}</h1>
  {message&&<p role="status" className="mt-3 border-l-4 border-accent p-3">{message}</p>}
@@ -30,5 +30,5 @@ export default async function Campaign({params,searchParams}:{params:Promise<{id
   <DeleteSheet campaign={id} id={c.id} label={gm?"Reprovar e apagar ficha":"Apagar ficha"}/>
   <Sheet campaign={id} t={t} label={labels[locale]} c={c} gm={gm}/>
  </details>)}
- <details className="mt-8"><summary className="cursor-pointer font-display text-3xl">{t.newSheet}</summary><Sheet campaign={id} t={t} label={labels[locale]} gm={gm}/></details></main>;
+ {me.role!=="observer"&&<details className="mt-8"><summary className="cursor-pointer font-display text-3xl">{t.newSheet}</summary><Sheet campaign={id} t={t} label={labels[locale]} gm={gm}/></details>}</main>;
 }
