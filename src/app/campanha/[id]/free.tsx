@@ -17,7 +17,7 @@ export async function FreeCampaign({ id, name, owner, msg }: { id: string; name:
       <a href="/painel" className="underline">Painel</a>
       <h1 className="mt-6 font-display text-5xl">{name}</h1>
       <p className="mt-3 text-muted">Sistema livre</p>
-      <div className="mt-4 flex flex-wrap gap-5 text-xl">{[["mesa", "Mesa e mapa"], ["diario", "Missões e diário"], ["combate", "Combate"], ["chat", "Chat"]].map(([p, n]) => <a key={p} href={`/campanha/${id}/${p}`} className="underline">{n}</a>)}</div>
+
       {msg && <p role="status" className="mt-3">{msg === "added" ? "Jogador adicionado." : "Não existe conta com esse e-mail."}</p>}
       {owner && <form action={addMember} className="mt-6 flex flex-wrap gap-2"><input type="hidden" name="campaign" value={id} /><input name="email" type="email" required placeholder="E-mail do jogador" /><button className="underline">Adicionar jogador</button></form>}
       {data?.map((c) => <details key={c.id} className="card mt-6"><summary className="cursor-pointer text-xl">{c.name}</summary>{form(c)}<DeleteSheet campaign={id} id={c.id} label="Apagar ficha" /></details>)}
