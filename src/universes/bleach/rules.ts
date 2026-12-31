@@ -11,30 +11,28 @@ export const BLEACH_ORIGINS = [
   { id: "fullbringer", label: "Fullbringer", description: "Humanos capazes de manifestar Fullbring por meio de sua ligação com objetos e matéria." },
   { id: "human", label: "Humano espiritualmente desperto", description: "Humano com percepção ou capacidades espirituais; não equivale automaticamente a uma das origens acima." },
 ] as const;
-
 export type BleachOrigin = typeof BLEACH_ORIGINS[number]["id"];
 
 export const SHINIGAMI_PATHS = [
   { id: "academy", label: "Academia", kind: "formacao" },
-  { id: "unseated", label: "Oficial não-raso", kind: "posto" },
+  { id: "unseated", label: "Sem assento", kind: "posto" },
   { id: "seated", label: "Oficial de assento", kind: "posto" },
   { id: "lieutenant", label: "Tenente", kind: "posto" },
   { id: "captain", label: "Capitão", kind: "posto" },
 ] as const;
 
+/** Menos é a classe abrangente; Gillian, Adjuchas e Vasto Lorde são tipos dentro dela. */
 export const HOLLOW_PATHS = [
   { id: "hollow", label: "Hollow", tier: 0 },
-  { id: " menos", label: "Menos Grande", tier: 1 },
+  { id: "menos", label: "Menos Grande", tier: 1 },
   { id: "gillian", label: "Gillian", tier: 2 },
   { id: "adjuchas", label: "Adjuchas", tier: 3 },
   { id: "vastolorde", label: "Vasto Lorde", tier: 4 },
   { id: "arrancar", label: "Arrancar", tier: 5 },
 ] as const;
-
-/** Menos é a classe abrangente; Gillian, Adjuchas e Vasto Lorde são estágios/tipos. */
 export const HOLLOW_EVOLUTION_NOTES = [
   "Nem todo Hollow alcança a classe Menos.",
-  "A progressão dentro dos Menos não é garantida nem automática.",
+  "Gillian, Adjuchas e Vasto Lorde são classificações dentro dos Menos, e a progressão não é garantida nem automática.",
   "Arrancar descreve Hollows que romperam parte de sua máscara e adquiriram características semelhantes às de Shinigami; não é simplesmente o próximo estágio obrigatório de todo Hollow.",
 ] as const;
 
@@ -54,7 +52,7 @@ export const ZANPAKUTO_STAGES = [
 
 export const QUINCY_ABILITIES = [
   { id: "reishi", label: "Manipulação de Reishi" },
-  { id: "bogen", label: "Armas espirituais de Reishi" },
+  { id: "spirit-construct", label: "Construtos espirituais de Reishi" },
   { id: "blut", label: "Blut" },
   { id: "hirenkyaku", label: "Hirenkyaku" },
   { id: "schrift", label: "Schrift (poder individual)" },
@@ -83,7 +81,7 @@ export const BLEACH_COMBAT_RESOURCES = {
 export const BLEACH_RULES_NOTES = [
   "As origens têm recursos, aptidões e progressões próprias; não compartilham uma árvore universal.",
   "Cargos da Soul Society são posições institucionais, não níveis automáticos de força.",
-  "Schrift é um poder individual concedido/despertado, não uma lista de classes Quincy intercambiáveis.",
+  "Schrift é um poder individual Quincy, não uma lista de classes intercambiáveis.",
   "Subtipos e transformações exigem condições narrativas e aprovação do mestre.",
   "Personagens híbridos ou com múltiplas origens devem ser tratados como exceções narrativas, não como opção padrão de criação.",
 ] as const;
