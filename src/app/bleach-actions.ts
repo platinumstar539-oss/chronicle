@@ -140,6 +140,7 @@ export async function activateBleachTechnique(form: FormData) {
     level: sheet.progression?.level ?? 1,
     xp: sheet.progression?.xp ?? 0,
     activeForms: sheet.activeForms ?? [],
+    formDurations: sheet.formDurations ?? {},
     conditions: sheet.conditions ?? [],
   };
   const result = useBleachTechnique(state, techniqueId);
@@ -149,6 +150,7 @@ export async function activateBleachTechnique(form: FormData) {
     ...sheet,
     resource: result.state.resource,
     activeForms: result.state.activeForms,
+    formDurations: result.state.formDurations,
     conditions: result.state.conditions,
     lastTechnique: { id: techniqueId, usedAt: new Date().toISOString(), message: result.message },
   };
