@@ -23,7 +23,7 @@ export default async function CampaignLayout({ children, params }: { children: R
       <div className="h-2 bg-accent" />
       {c && member && <header className="sticky top-0 z-30 border-b-2 border-ink bg-bg/95 px-4 py-3 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
-          <a href={`/campanha/${id}`} className="font-display text-xl">{c.universe_id === "hunter-x-hunter" ? "Hunter × Hunter" : "Campanha"}</a>
+          <a href="/painel" className="font-display text-xl underline">Painel</a>
           <nav aria-label="Painéis da campanha" className="flex flex-wrap gap-2">
             {links.map(([path,label])=><a key={path} href={`/campanha/${id}${path?"/"+path:""}`} className="border border-muted px-3 py-2 text-sm hover:border-accent hover:text-accent">{label}</a>)}
             {member.role === "owner" && <a href={`/campanha/${id}/configurar`} className="border border-accent px-3 py-2 text-sm">Configurar</a>}
