@@ -15,6 +15,7 @@ export default async function CampaignLayout({ children, params }: { children: R
     ["criaturas", "Criaturas e NPCs"]
   ] : [["", "Minhas fichas"]];
   if (c?.universe_id === "bleach" && gm) { links.push(["regras","Regras de Bleach"]); links.push(["mestre","Ferramentas do mestre"]); }
+  if (c?.universe_id === "avatar" && gm) links.push(["regras","Livro de regras de Avatar"]);
   if (c?.universe_id === "hunter-x-hunter" && gm) {
     links.push(["regras","Regras de HxH"]);
     links.push(["mestre","Ferramentas do mestre"]);
