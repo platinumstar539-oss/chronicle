@@ -23,7 +23,7 @@ export async function createCampaign(f:FormData) {
  const db=await createClient(),universe=text(f,"universe");
  const {data:{user}}=await db.auth.getUser();if(!user)redirect("/entrar");
  const {data:admin}=await db.rpc("is_admin");if(!admin)redirect("/painel");
- const {data,error}=await db.from("campaigns").insert({name:text(f,"name"),universe_id:["hunter-x-hunter","bleach","avatar","fire-force","livre"].includes(universe)?universe:"gachiakuta"}).select("id").single();
+ const {data,error}=await db.from("campaigns").insert({name:text(f,"name"),universe_id:["hunter-x-hunter","bleach","avatar","fire-force","blue-lock","livre"].includes(universe)?universe:"gachiakuta"}).select("id").single();
  if(error)console.log("ERRO CAMPANHA:",error.message);
  redirect(data?`/campanha/${data.id}`:"/painel");
 }
