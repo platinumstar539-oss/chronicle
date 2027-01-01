@@ -24,7 +24,7 @@ export function RadarChart({ title = "Perfil de atributos", values, labels, max,
     const distance = radius * scale;
     return [cx + Math.cos(angle) * distance, cy + Math.sin(angle) * distance] as const;
   };
-  const polygon = (scale: number) => keys.map((key, i) => point(i, scale).join(",")).join(" ");
+  const polygon = (scale: number) => keys.map((_, i) => point(i, scale).join(",")).join(" ");
   const dataPolygon = keys.map((key, i) => point(i, Math.max(0, Math.min(max, Number(values[key] ?? 0))) / max).join(",")).join(" ");
   return <section className="mt-4 overflow-hidden rounded-xl border border-white/10 bg-black/25 p-3" aria-label={title}>
     <div className="flex items-center justify-between gap-2">
@@ -34,9 +34,9 @@ export function RadarChart({ title = "Perfil de atributos", values, labels, max,
     <div className="mx-auto mt-2 w-full max-w-[390px]">
       <svg viewBox="0 0 360 292" role="img" aria-label={keys.map(k=>`${labels[k]}: ${values[k]??0} de ${max}`).join(", ")} className="h-auto w-full">
         {[0.25,0.5,0.75,1].map(level=><polygon key={level} points={polygon(level)} fill="none" stroke="currentColor" opacity={level===1?0.35:0.16} strokeWidth="1"/>)}
-        {keys.map((key,i)=>{const [x,y]=point(i,0,1);return <line key={key} x1={cx} y1={cy} x2={x} y2={y} stroke="currentColor" opacity=".25" strokeWidth="1"/>})}
+        {keys.map((key,i)=>{const [x,y]=point(i,1);return <line key={key} x1={cx} y1={cy} x2={x} y2={y} stroke="currentColor" opacity=".25" strokeWidth="1"/>})}
         <polygon points={dataPolygon} fill={paletteForTheme.fill} stroke={paletteForTheme.line} strokeWidth="2.8" strokeLinejoin="round" style={{filter:`drop-shadow(0 0 5px ${paletteForTheme.glow})`}}/>
-        {keys.map((key,i)=>{const [x,y]=point(i,0,Math.max(0,Math.min(max,Number(values[key]??0)))/max);return <circle key={key} cx={x} cy={y} r="3.5" fill={paletteForTheme.line} stroke="#111" strokeWidth="1.5"/>})}
+        {keys.map((key,i)=>{const [x,y]=point(i,Math.max(0,Math.min(max,Number(values[key]??0)))/max);return <circle key={key} cx={x} cy={y} r="3.5" fill={paletteForTheme.line} stroke="#111" strokeWidth="1.5"/>})}
         {keys.map((key,i)=>{const angle=-Math.PI/2+(Math.PI*2*i)/keys.length;const x=cx+Math.cos(angle)*labelRadius;const y=cy+Math.sin(angle)*labelRadius;const anchor=Math.cos(angle)>.25?"start":Math.cos(angle)<-.25?"end":"middle";return <text key={key} x={x} y={y} textAnchor={anchor} dominantBaseline="middle" fill="currentColor" fontSize="10.5" fontWeight="600">{labels[key]}</text>})}
       </svg>
     </div>
