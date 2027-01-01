@@ -29,7 +29,7 @@ language sql stable security definer set search_path=public,auth as $$
    ),'[]'::jsonb)
  from auth.users u
  where public.is_admin()
- order by u.created_at desc
+ order by nullif(to_jsonb(u)->>'created_at','')::timestamptz desc
 $$;
 revoke all on function public.admin_list_users() from public;
 grant execute on function public.admin_list_users() to authenticated;
