@@ -3,6 +3,7 @@ const universeVisuals: Record<string,{label:string;image:string;subtitle:string}
  bleach:{label:"BLEACH",image:"https://cdn.myanimelist.net/images/anime/3/40451l.jpg",subtitle:"Soul Society · Shinigami · Quincy · Hollows"},
  "hunter-x-hunter":{label:"HUNTER × HUNTER",image:"https://cdn.myanimelist.net/images/anime/1337/99013l.jpg",subtitle:"Hunters · Nen · Jornadas e descobertas"},
  gachiakuta:{label:"GACHIAKUTA",image:"https://gachiakuta-anime.com/assets/img/top/main/kv.jpg",subtitle:"Cleaners · Jinki · A esfera e o Abismo"},
+ avatar:{label:"AVATAR: A LENDA DE AANG",image:"https://upload.wikimedia.org/wikipedia/en/8/86/Avatar The Last Airbender title.jpg",subtitle:"Quatro nações · Dobra elemental · Equilíbrio"},
  free:{label:"SISTEMA LIVRE",image:"",subtitle:"Uma campanha original do Chronicle"},
 };
 export function CampaignHeader({name,universe,actions=[],children}:{name:string;universe:string;actions?:Action[];children?:React.ReactNode}) {
