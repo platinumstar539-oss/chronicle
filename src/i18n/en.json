@@ -55,5 +55,6 @@
   "authInvite": "Invite code is invalid, expired or already used. Ask the administrator for a new invite.",
   "authExists": "This email already has an account. Use Sign in instead of creating another account.",
   "authPassword": "Password does not meet the requirements. Use at least 8 characters.",
-  "authEmail": "Enter a valid email address."
+  "authEmail": "Enter a valid email address.",
+  "avatarSummary": "Four nations, elemental bending and balance."
 }
