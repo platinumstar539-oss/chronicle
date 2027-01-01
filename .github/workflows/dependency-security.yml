@@ -1,0 +1,60 @@
+name: Dependency security audit
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dependency-security.yml'
+      - 'package.json'
+      - 'package-lock.json'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  audit-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Apply compatible security fixes
+        run: npm audit fix --package-lock-only
+      - name: Reinstall exact locked dependencies
+        run: npm ci
+      - name: Generate security report
+        id: audit
+        shell: bash
+        run: |
+          npm audit --json > npm-audit.json || true
+          node -e "const r=require('./npm-audit.json'); const m=r.metadata?.vulnerabilities ?? {}; console.log('npm audit:', JSON.stringify(m)); if ((m.total ?? 0) > 0) process.exitCode=1"
+      - name: TypeScript
+        if: always()
+        run: npm run typecheck
+      - name: Tests
+        if: always()
+        run: npm test
+      - name: Production build
+        if: always()
+        run: npm run build
+      - name: Upload audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-audit-report
+          path: npm-audit.json
+          if-no-files-found: ignore
+      - name: Commit lockfile when audit and checks are clean
+        if: success()
+        run: |
+          if ! git diff --quiet -- package-lock.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package-lock.json
+            git commit -m "Fix vulnerable npm dependencies"
+            git push
+          fi
