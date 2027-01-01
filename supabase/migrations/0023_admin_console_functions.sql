@@ -13,7 +13,9 @@ returns table(
 language sql stable security definer set search_path=public,auth as $$
  select u.id,u.email::text,
    coalesce(nullif(u.raw_user_meta_data->>'name',''),nullif(u.raw_user_meta_data->>'full_name',''),split_part(coalesce(u.email,'Participante'),'@',1)),
-   u.created_at,u.last_sign_in_at,u.banned_until,
+   nullif(to_jsonb(u)->>'created_at','')::timestamptz,
+   nullif(to_jsonb(u)->>'last_sign_in_at','')::timestamptz,
+   nullif(to_jsonb(u)->>'banned_until','')::timestamptz,
    coalesce((
      select jsonb_agg(jsonb_build_object(
        'campaign_id',m.campaign_id,
