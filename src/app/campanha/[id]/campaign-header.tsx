@@ -8,7 +8,7 @@ const universeVisuals: Record<string,{label:string;image:string;subtitle:string}
  gachiakuta:{label:"GACHIAKUTA",image:"https://gachiakuta-anime.com/assets/img/top/main/kv.jpg",subtitle:"Cleaners · Jinki · A esfera e o Abismo"},
  free:{label:"SISTEMA LIVRE",image:"",subtitle:"Uma campanha original do Chronicle"},
 };
-export function CampaignHeader({name,universe,actions=[],children}:{name:string;universe:string;actions?:Action[];children?:React.ReactNode}) {
+export function CampaignHeader({name,universe,campaignId,actions=[],children}:{name:string;universe:string;campaignId?:string;actions?:Action[];children?:React.ReactNode}) {
  const visual=universeVisuals[universe]??universeVisuals.free;
  return <div className="mb-8 space-y-5">
   <section className="overflow-hidden border-2 border-ink bg-[#17181a] shadow-[8px_8px_0_rgb(var(--accent))]">
