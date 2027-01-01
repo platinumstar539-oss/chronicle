@@ -27,8 +27,8 @@ export async function addRelationship(f:FormData){
  const campaign=val(f,"campaign"),from=val(f,"from_character"),to=val(f,"to_character"),kind=val(f,"kind"),level=Math.max(1,Math.min(5,Number(f.get("level"))||1)),note=val(f,"note");
  const {data:member}=await db.from("campaign_members").select("role").eq("campaign_id",campaign).eq("user_id",user.id).maybeSingle();
  if(!member||member.role==="observer")redirect(`/campanha/${campaign}/social`);
- const {data:a}=await db.from("characters").select("owner_id").eq("id",from).eq("campaign_id",campaign).maybeSingle();
- if(!a||(!(member.role==="owner"||member.role==="master")&&a.owner_id!==user.id))redirect(`/campanha/${campaign}/social?erro=permissao`);
+ const [{data:a},{data:b}]=await Promise.all([db.from("characters").select("owner_id").eq("id",from).eq("campaign_id",campaign).maybeSingle(),db.from("characters").select("id").eq("id",to).eq("campaign_id",campaign).maybeSingle()]);
+ if(!a||!b||(!(member.role==="owner"||member.role==="master")&&a.owner_id!==user.id))redirect(`/campanha/${campaign}/social?erro=permissao`);
  if(from===to)redirect(`/campanha/${campaign}/social?erro=igual`);
  const {error}=await db.from("character_relationships").upsert({campaign_id:campaign,from_character_id:from,to_character_id:to,kind,level,note,created_by:user.id},{onConflict:"from_character_id,to_character_id,kind"});
  revalidatePath(`/campanha/${campaign}/social`);redirect(`/campanha/${campaign}/social?erro=${error?"salvar":"ok"}`);
