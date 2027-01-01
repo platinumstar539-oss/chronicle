@@ -13,7 +13,7 @@ export async function requestCampaignParticipation(f:FormData) {
  const {data:requests}=await db.rpc("my_campaign_join_requests");
  const existing=(requests??[]).find((r:{campaign_id:string})=>r.campaign_id===campaign);
  if(existing?.status==="pending")redirect(`/campanha/${campaign}?msg=request-pending`);
- const {error}=await db.from("campaign_join_requests").upsert({campaign_id:campaign,user_id:user.id,status:"pending",reviewed_at:null,reviewed_by:null},{onConflict:"campaign_id,user_id"});
+ const {error}=await db.from("campaign_join_requests").insert({campaign_id:campaign,user_id:user.id,status:"pending"});
  revalidatePath("/painel");revalidatePath("/administracao");
  redirect(`/campanha/${campaign}?msg=${error?"request-failed":"request-pending"}`);
 }
