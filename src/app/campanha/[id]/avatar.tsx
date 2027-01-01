@@ -1,0 +1,40 @@
+import { createClient } from "@/lib/supabase/server";
+import { CampaignHeader } from "./campaign-header";
+import { CharacterImageUpload } from "@/components/character-image-upload";
+import { DeleteSheet } from "@/components/delete-sheet";
+import { saveAvatarCharacter } from "../../avatar-actions";
+import { NATIONS,NATION_LABELS,BENDING,ATTRIBUTES,SKILLS,SKILL_LABELS,resources,LORE_NOTE,type Nation } from "@/universes/avatar/rules";
+type AvatarRow={id:string;name:string;owner_id:string;approved:boolean;image_url:string|null;sheet:Record<string,any>};
+export async function AvatarCampaign({id,name,gm,userId,owner,canCreate,msg}:{id:string;name:string;gm:boolean;userId:string;owner:boolean;canCreate:boolean;msg?:string}){
+ const db=await createClient();let query=db.from("characters").select("id,name,owner_id,approved,image_url,sheet").eq("campaign_id",id);if(!gm)query=query.eq("owner_id",userId);const {data}=await query.order("name");
+ const characters=(data??[]) as AvatarRow[];
+ const form=(c?:AvatarRow)=><form action={saveAvatarCharacter} className="mt-4 grid gap-3">
+  <input type="hidden" name="campaign" value={id}/><input type="hidden" name="id" value={c?.id??""}/>
+  <label className="text-sm">Nome do personagem<input name="name" required maxLength={80} defaultValue={c?.name} className="mt-1 block w-full border border-muted bg-bg p-2"/></label>
+  <div className="grid gap-3 sm:grid-cols-2"><label className="text-sm">Nação<select name="nation" defaultValue={c?.sheet.nation??"tribo_da_agua"} className="mt-1 block w-full border border-muted bg-bg p-2">{NATIONS.map(n=><option key={n} value={n}>{NATION_LABELS[n]}</option>)}</select></label><label className="text-sm">Estilo / dobra principal<input name="bending" defaultValue={c?.sheet.bending} placeholder="Ex.: Dobra de Terra" className="mt-1 block w-full border border-muted bg-bg p-2"/></label></div>
+  <fieldset className="border border-muted p-3"><legend className="px-2 font-display text-xl">Atributos (9 pontos · máximo 3)</legend><div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{ATTRIBUTES.map(k=><label key={k} className="text-xs uppercase text-muted">{k}<input name={k} type="number" min="0" max="3" defaultValue={c?.sheet.attributes?.[k]??(k==="forca"||k==="agilidade"||k==="vigor"?2:1)} className="mt-1 block w-full border border-muted bg-bg p-2 text-base"/></label>)}</div></fieldset>
+  <fieldset className="border border-muted p-3"><legend className="px-2 font-display text-xl">Perícias (18 pontos · máximo 5)</legend><div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{SKILLS.map(k=><label key={k} className="text-xs text-muted">{SKILL_LABELS[k]}<input name={k} type="number" min="0" max="5" defaultValue={c?.sheet.skills?.[k]??0} className="mt-1 block w-full border border-muted bg-bg p-2 text-base"/></label>)}</div></fieldset>
+  <div className="grid gap-3 sm:grid-cols-2">{[["age","Idade"],["origin","Origem"],["specialization","Especialização"],["goal","Objetivo"]].map(([k,l])=><label key={k} className="text-sm">{l}<input name={k} defaultValue={c?.sheet.profile?.[k]??c?.sheet[k]??""} className="mt-1 block w-full border border-muted bg-bg p-2"/></label>)}</div>
+  <label className="text-sm">Personalidade e aparência<textarea name="personality" defaultValue={c?.sheet.profile?.personality} rows={2} className="mt-1 block w-full border border-muted bg-bg p-2"/></label>
+  <label className="text-sm">História<textarea name="history" defaultValue={c?.sheet.profile?.history} rows={3} className="mt-1 block w-full border border-muted bg-bg p-2"/></label>
+  <label className="text-sm">Técnicas conhecidas (uma por linha)<textarea name="techniques" defaultValue={c?.sheet.techniques} rows={4} className="mt-1 block w-full border border-muted bg-bg p-2" placeholder="Nome — efeito — custo — limite"/></label>
+  <label className="text-sm">Anotações<textarea name="notes" defaultValue={c?.sheet.notes} rows={2} className="mt-1 block w-full border border-muted bg-bg p-2"/></label>
+  {gm&&<div className="grid grid-cols-2 gap-3"><label className="text-sm">Nível<input name="level" type="number" min="1" defaultValue={c?.sheet.level??1} className="mt-1 block w-full border border-muted bg-bg p-2"/></label><label className="text-sm">XP<input name="xp" type="number" min="0" defaultValue={c?.sheet.xp??0} className="mt-1 block w-full border border-muted bg-bg p-2"/></label></div>}
+  <button className="w-fit border border-accent bg-accent px-5 py-2 font-bold text-black">Salvar ficha</button>
+ </form>;
+ return <main className="mx-auto max-w-5xl px-6 py-10">
+  <CampaignHeader name={name} universe="avatar" actions={gm?[{href:`/campanha/${id}/combate`,label:"Combate",detail:"Turnos, iniciativa e técnicas de dobra"},{href:`/campanha/${id}/membros`,label:"Participantes",detail:"Jogadores e permissões"},{href:`/campanha/${id}/regras`,label:"Livro de regras",detail:"Nações, dobras e progressão"}]:[]}>{owner?<p className="text-sm text-muted">Adicione participantes pelo painel de administração da campanha.</p>:<p className="text-sm text-muted">Crie e gerencie suas próprias fichas.</p>}</CampaignHeader>
+  <section className="grid gap-4">{characters.map(c=>{const a=c.sheet.attributes??{};const r=resources({forca:a.forca??0,agilidade:a.agilidade??0,vigor:a.vigor??0,percepcao:a.percepcao??0,intelecto:a.intelecto??0,espirito:a.espirito??0});return <details key={c.id} className="card"><summary className="flex cursor-pointer items-center gap-3">{c.image_url?<img src={c.image_url} alt="" className="h-14 w-14 object-cover"/>:<span className="grid h-14 w-14 place-items-center border border-muted text-xs">SEM FOTO</span>}<span><b className="font-display text-2xl">{c.name}</b><small className="block text-muted">{NATION_LABELS[c.sheet.nation as Nation]??"Nação não definida"} · Nível {c.sheet.level??1} · {c.approved?"Aprovado":"Pendente"}</small></span></summary>
+   <div className="mt-4 grid gap-3 sm:grid-cols-3"><p>PV {c.sheet.currentPv??r.pv} · Defesa {r.defesa}</p><p>Energia {c.sheet.currentEnergy??r.energia}</p><p>Dobra: {c.sheet.bending||"Não definida"}</p></div>
+   <p className="mt-3 text-sm"><b>Atributos:</b> {ATTRIBUTES.map(k=>`${k.toUpperCase()} ${a[k]??0}`).join(" · ")}</p>
+   <p className="mt-2 text-sm"><b>Perícias:</b> {SKILLS.filter(k=>(c.sheet.skills?.[k]??0)>0).map(k=>`${SKILL_LABELS[k]} +${c.sheet.skills[k]}`).join(" · ")||"Nenhuma"}</p>
+   {c.sheet.techniques&&<p className="mt-2 whitespace-pre-wrap text-sm"><b>Técnicas:</b> {c.sheet.techniques}</p>}
+   {c.sheet.profile?.history&&<p className="mt-2 text-sm"><b>História:</b> {c.sheet.profile.history}</p>}
+   {(c.owner_id===userId||gm)&&<CharacterImageUpload campaignId={id} characterId={c.id} initialUrl={c.image_url}/>}
+   {(c.owner_id===userId||gm)&&<details className="mt-4 border-t border-muted pt-3"><summary className="cursor-pointer underline">Editar ficha</summary>{form(c)}</details>}
+   {(c.owner_id===userId||gm)&&<DeleteSheet campaign={id} id={c.id} label="Apagar ficha"/>}
+  </details>})}</section>
+  {canCreate&&<details className="card mt-8"><summary className="cursor-pointer font-display text-3xl">Criar personagem</summary>{form()}</details>}
+  <p className="mt-6 text-xs text-muted">{LORE_NOTE}</p>
+ </main>;
+}
