@@ -55,5 +55,6 @@
   "authInvite": "Código de convite inválido, expirado ou já utilizado. Peça um novo convite ao administrador.",
   "authExists": "Esse e-mail já possui cadastro. Use Entrar em vez de criar outra conta.",
   "authPassword": "A senha não atende aos requisitos. Use pelo menos 8 caracteres.",
-  "authEmail": "Informe um endereço de e-mail válido."
+  "authEmail": "Informe um endereço de e-mail válido.",
+  "avatarSummary": "Quatro nações, dobra elemental e equilíbrio."
 }
