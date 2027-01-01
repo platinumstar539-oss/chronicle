@@ -1,6 +1,7 @@
 type Action = { href: string; label: string; detail: string };
 const universeVisuals: Record<string,{label:string;image:string;subtitle:string}> = {
- "fire-force":{label:"FIRE FORCE",image:"https://fireforce-anime.jp/assets/img/top/kv.jpg",subtitle:"Pirocinese · Companhias especiais · Adolla"},
+ "fire-force":{label:"FIRE FORCE",image:"https://cdn.myanimelist.net/images/anime/1664/103275l.jpg",subtitle:"Pirocinese · Companhias especiais · Adolla"},
+ avatar:{label:"AVATAR: A LENDA DE AANG",image:"https://upload.wikimedia.org/wikipedia/en/8/86/Avatar_The_Last_Airbender_title.jpg",subtitle:"Quatro nações · Dobra elemental · Equilíbrio"},
 
  bleach:{label:"BLEACH",image:"https://cdn.myanimelist.net/images/anime/3/40451l.jpg",subtitle:"Soul Society · Shinigami · Quincy · Hollows"},
  "hunter-x-hunter":{label:"HUNTER × HUNTER",image:"https://cdn.myanimelist.net/images/anime/1337/99013l.jpg",subtitle:"Hunters · Nen · Jornadas e descobertas"},
