@@ -6,7 +6,7 @@ export default async function Social({params,searchParams}:{params:Promise<{id:s
  const {id}=await params,{erro}=await searchParams,db=await createClient();const {data:{user}}=await db.auth.getUser();if(!user)redirect("/entrar");
  const {data:campaign}=await db.from("campaigns").select("name").eq("id",id).maybeSingle();if(!campaign)notFound();
  const {data:member}=await db.from("campaign_members").select("role").eq("campaign_id",id).eq("user_id",user.id).maybeSingle();if(!member)redirect("/painel");
- const {data:characters}=await db.from("characters").select("id,name,owner_id,image_url").eq("campaign_id",id).order("name");
+ const {data:characters}=await db.rpc("campaign_social_characters",{c:id});
  const {data:relations}=await db.from("character_relationships").select("id,from_character_id,to_character_id,kind,level,note,created_by").eq("campaign_id",id).order("created_at",{ascending:false});
  const canManage=member.role==="owner"||member.role==="master";
  const own=(characters??[]).filter(c=>canManage||c.owner_id===user.id);
