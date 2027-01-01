@@ -36,3 +36,12 @@ export async function removeCampaignMember(form:FormData){
  revalidatePath("/administracao");revalidatePath("/painel");revalidatePath(`/campanha/${campaign}`);
  redirect(error?"/administracao?erro=remocao":"/administracao?ok=removed");
 }
+
+export async function changeAccountRole(form:FormData){
+ const db=await requireAdmin();
+ const target=value(form,"user"),role=value(form,"role");
+ if(!target||!["master","player"].includes(role))redirect("/administracao?erro=dados");
+ const {error}=await db.rpc("admin_set_account_role",{target,new_role:role});
+ revalidatePath("/administracao");revalidatePath("/painel");
+ redirect(error?"/administracao?erro=papel":"/administracao?ok=account-role");
+}
