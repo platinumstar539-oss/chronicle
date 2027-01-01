@@ -12,7 +12,7 @@ export default async function Panel() {
   if (!user) redirect("/entrar");
   const { data: admin } = await db.rpc("is_admin");
   const { data: invites } = admin ? await db.from("invitations").select().is("used_at", null).order("expires_at") : { data: [] };
-  const { data: campaigns } = await db.from("campaigns").select("id,name,universe_id").order("name");
+  const { data: campaigns } = await db.rpc("chronicle_visible_campaigns");
   const host = (await headers()).get("host") ?? "";
   const origin = `${host.startsWith("localhost") ? "http" : "https"}://${host}`;
   return <main className="mx-auto max-w-4xl px-6 py-10">
@@ -31,16 +31,16 @@ export default async function Panel() {
         <span className="text-sm text-muted">{campaigns?.length ?? 0} campanha(s)</span>
       </div>
       {campaigns?.length ? <div className="grid gap-3 sm:grid-cols-2">
-        {campaigns.map(c=><a key={c.id} href={`/campanha/${c.id}`} className="flex min-w-0 gap-4 border border-white/15 bg-black/40 p-3 transition hover:border-accent">
+        {campaigns.map((c: { id: string; name: string; universe_id: string })=><a key={c.id} href={`/campanha/${c.id}`} className="flex min-w-0 gap-4 border border-white/15 bg-black/40 p-3 transition hover:border-accent">
           <AnimeCampaignCover universe={c.universe_id}/>
           <span className="flex min-w-0 flex-col justify-center"><strong className="font-display text-2xl leading-tight">{c.name}</strong><span className="mt-1 text-xs uppercase tracking-wider text-muted">{c.universe_id === "hunter-x-hunter" ? "Hunter × Hunter" : c.universe_id === "blue-lock" ? "Blue Lock" : c.universe_id === "bleach" ? "Bleach" : c.universe_id === "livre" ? "Sistema livre" : "Gachiakuta"}</span><span className="mt-3 text-sm text-accent">Abrir campanha →</span></span>
         </a>)}
       </div> : <p className="text-sm text-muted">Você ainda não participa de nenhuma campanha.</p>}
-      <form action={createCampaign} className="mt-6 flex flex-wrap gap-2 border-t border-white/15 pt-5">
+      {admin&&<form action={createCampaign} className="mt-6 flex flex-wrap gap-2 border-t border-white/15 pt-5">
         <input name="name" required maxLength={80} aria-label={t.name} placeholder={t.name} className="min-w-0 flex-1 border border-muted bg-bg p-2"/>
         <select name="universe" aria-label="Sistema"><option value="gachiakuta">Gachiakuta</option><option value="bleach">Bleach</option><option value="blue-lock">Blue Lock</option><option value="hunter-x-hunter">Hunter × Hunter</option><option value="livre">Sistema livre</option></select>
         <button className="bg-ink px-4 py-2 font-semibold text-bg">{t.createCampaign}</button>
-      </form>
+      </form>}
     </section>
     {admin&&<section className="mt-8"><h2 className="font-display text-3xl">{t.invites}</h2><form action={createInvite}><button className="mt-3 bg-ink px-4 py-2 font-semibold text-bg">{t.createInvite}</button></form>
       {invites?.map(i=><form key={i.code} action={revokeInvite} className="mt-4 border-l-4 border-accent pl-3"><code className="break-all">{i.code}</code><p className="mt-1 break-all">Link: {origin}/entrar?convite={i.code}</p><p className="text-muted">{t.expires} {new Date(i.expires_at).toISOString().slice(0,10)}</p><button name="code" value={i.code} className="underline">{t.revoke}</button></form>)}

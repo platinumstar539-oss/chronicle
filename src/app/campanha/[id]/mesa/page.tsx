@@ -1,11 +1,11 @@
+import { requireCampaignManager } from "@/lib/campaign-access";
 import { art } from "@/components/art";
-import { createClient } from "@/lib/supabase/server";
 import { addToken,removeToken,roll,removeRoll } from "../../../table-actions";
 import { maps } from "@/universes/gachiakuta/maps";
 import { setMap } from "../../../extra-actions";
 import { Map } from "./map";
 export default async function Table({params}:{params:Promise<{id:string}>}) {
- const {id}=await params;const db=await createClient();
+ const {id}=await params;const db=await requireCampaignManager(id);
  const {data:campaign}=await db.from("campaigns").select("universe_id,active_map,owner_id").eq("id",id).single();
  const {data:{user}}=await db.auth.getUser();const owner=user?.id===campaign?.owner_id;
  const {data:member}=await db.from("campaign_members").select("role").eq("campaign_id",id).eq("user_id",user?.id??"").maybeSingle();

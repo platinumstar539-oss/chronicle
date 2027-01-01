@@ -1,7 +1,7 @@
+import { requireCampaignManager } from "@/lib/campaign-access";
 import { notFound } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
 export default async function Members({params}:{params:Promise<{id:string}>}) {
- const {id}=await params;const db=await createClient();
+ const {id}=await params;const db=await requireCampaignManager(id);
  const {data:campaign}=await db.from("campaigns").select("name").eq("id",id).maybeSingle();if(!campaign)notFound();
  const {data:roster,error}=await db.rpc("campaign_roster",{c:id});
  const {data:characters}=await db.from("characters").select("id,name,owner_id,image_url,sheet").eq("campaign_id",id);
