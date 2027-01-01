@@ -17,7 +17,7 @@ export async function sendGlobalMessage(f:FormData){
   image_url=db.storage.from("chronicle-chat").getPublicUrl(path).data.publicUrl;
  }
  if(!body&&!image_url)redirect("/chat");
- const {error}=await db.from("global_messages").insert({body, image_url, author:user.email??"Jogador"});
+ const {error}=await db.from("global_messages").insert({body, image_url, author:String(user.user_metadata?.display_name??user.user_metadata?.name??user.email?.split("@")[0]??"Jogador")});
  if(error)redirect("/chat?erro=enviar");
  revalidatePath("/chat");redirect("/chat");
 }
