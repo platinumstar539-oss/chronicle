@@ -1,4 +1,4 @@
-import { requestCampaignParticipation } from "../campaign-actions";
+import { requestCampaignParticipation } from "../../campaign-actions";
 export function CampaignJoinCard({campaignId,campaignName,status}:{campaignId:string;campaignName:string;status?:string}) {
  const label=status==="pending"?"Sua solicitação está aguardando aprovação.":status==="rejected"?"Sua solicitação anterior foi recusada. Fale com o administrador se precisar de uma nova análise.":null;
  return <main className="mx-auto max-w-3xl px-6 py-12">
