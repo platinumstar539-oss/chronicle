@@ -1,6 +1,5 @@
 const animeCampaigns = [
   { id: "avatar", name: "AVATAR: A LENDA DE AANG", subtitle: "Quatro nações · Dobra elemental · Equilíbrio", image: "https://upload.wikimedia.org/wikipedia/en/8/86/Avatar_The_Last_Airbender_title.jpg", href: "/painel", tone: "border-sky-500" },
-  { id: "avatar", name: "AVATAR: A LENDA DE AANG", subtitle: "Quatro nações · Dobra elemental · Equilíbrio", image: "https://upload.wikimedia.org/wikipedia/en/8/86/Avatar_The_Last_Airbender_title.jpg", href: "/painel", tone: "border-sky-500" },
   { id: "bleach", name: "BLEACH", subtitle: "Soul Society · Caminhos espirituais", image: "https://de7i3bh7bgh0d.cloudfront.net/2022/08/05/21/55/15/48fda26b-d424-46fd-829e-52e5be0012c5/BLE_ThousandYearBloodWar_DigitalPoster_1200_FINAL.jpg", href: "/bleach/personagens", tone: "border-red-600" },
   { id: "blue-lock", name: "BLUE LOCK", subtitle: "Projeto de futebol · Ego e evolução", image: "https://bluelock-anime-en.com/wp-content/themes/anime/assets/images/gallery03.jpg", href: "/painel", tone: "border-sky-500" },
   { id: "fire-force", name: "FIRE FORCE", subtitle: "Pirocinese · Companhias especiais · Adolla", image: "https://cdn.myanimelist.net/images/anime/1664/103275l.jpg", href: "/painel", tone: "border-orange-500" },
