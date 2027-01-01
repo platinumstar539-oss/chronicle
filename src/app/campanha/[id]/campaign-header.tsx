@@ -1,6 +1,7 @@
 type Action = { href: string; label: string; detail: string };
 const universeVisuals: Record<string,{label:string;image:string;subtitle:string}> = {
  bleach:{label:"BLEACH",image:"https://cdn.myanimelist.net/images/anime/3/40451l.jpg",subtitle:"Soul Society · Shinigami · Quincy · Hollows"},
+ "fire-force":{label:"FIRE FORCE",image:"https://fireforce-anime.jp/assets/img/top/kv.jpg",subtitle:"Pirocinese · Companhias especiais · Adolla"},
  "hunter-x-hunter":{label:"HUNTER × HUNTER",image:"https://cdn.myanimelist.net/images/anime/1337/99013l.jpg",subtitle:"Hunters · Nen · Jornadas e descobertas"},
  gachiakuta:{label:"GACHIAKUTA",image:"https://gachiakuta-anime.com/assets/img/top/main/kv.jpg",subtitle:"Cleaners · Jinki · A esfera e o Abismo"},
  free:{label:"SISTEMA LIVRE",image:"",subtitle:"Uma campanha original do Chronicle"},
