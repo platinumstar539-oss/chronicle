@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { CampaignHeader } from "./campaign-header";
+import { RadarChart } from "@/components/radar-chart";
 import { CharacterImageUpload } from "@/components/character-image-upload";
 import { DeleteSheet } from "@/components/delete-sheet";
 import { saveAvatarCharacter } from "../../avatar-actions";
@@ -45,6 +46,7 @@ export async function AvatarCampaign({id,name,gm,userId,owner,canCreate,msg}:{id
   <section className="grid gap-4">{characters.map(c=>{const a=c.sheet.attributes??{};const r=resources({forca:a.forca??0,agilidade:a.agilidade??0,vigor:a.vigor??0,percepcao:a.percepcao??0,intelecto:a.intelecto??0,espirito:a.espirito??0});return <details key={c.id} className="card"><summary className="flex cursor-pointer items-center gap-3">{c.image_url?<img src={c.image_url} alt="" className="h-14 w-14 object-cover"/>:<span className="grid h-14 w-14 place-items-center border border-muted text-xs">SEM FOTO</span>}<span><b className="font-display text-2xl">{c.name}</b><small className="block text-muted">{NATION_LABELS[c.sheet.nation as Nation]??"Nação não definida"} · Nível {c.sheet.level??1} · {c.approved?"Aprovado":"Pendente"}</small></span></summary>
    <div className="mt-4 grid gap-3 sm:grid-cols-3"><p>PV {c.sheet.currentPv??r.pv} · Defesa {r.defesa}</p><p>Energia {c.sheet.currentEnergy??r.energia}</p><p>Dobra: {c.sheet.bending||"Não definida"}</p></div>
    <p className="mt-3 text-sm"><b>Atributos:</b> {ATTRIBUTES.map(k=>`${k.toUpperCase()} ${a[k]??0}`).join(" · ")}</p>
+   <RadarChart theme="avatar" max={3} values={a} labels={{forca:"Força",agilidade:"Agilidade",vigor:"Vigor",percepcao:"Percepção",intelecto:"Intelecto",espirito:"Espírito"}} />
    <p className="mt-2 text-sm"><b>Caminho:</b> {c.sheet.path==="non_bender"?"Não dobrador": "Dobrador"} · <b>Desbloqueios:</b> {(c.sheet.unlocked??[]).join(", ")||"Nenhum"} · <b>Estado Avatar:</b> {c.sheet.avatarState?"Desbloqueado":"Não desbloqueado"}</p>
    <p className="mt-2 text-sm"><b>Perícias:</b> {SKILLS.filter(k=>(c.sheet.skills?.[k]??0)>0).map(k=>`${SKILL_LABELS[k]} +${c.sheet.skills[k]}`).join(" · ")||"Nenhuma"}</p>
    {c.sheet.techniques&&<p className="mt-2 whitespace-pre-wrap text-sm"><b>Técnicas:</b> {c.sheet.techniques}</p>}
