@@ -5,7 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { AnimeCampaignCover } from "@/components/anime-campaigns";
 import { createCampaign,requestCampaignParticipation } from "../campaign-actions";
 import { createInvite, revokeInvite } from "../auth-actions";
-export default async function Panel() {
+export default async function Panel({searchParams}:{searchParams:Promise<{erro?:string}>}) {
+  const params = await searchParams;
   const t = dictionaries[toLocale((await cookies()).get("locale")?.value)];
   const db = await createClient();
   const { data: { user } } = await db.auth.getUser();
@@ -27,6 +28,7 @@ export default async function Panel() {
         <span className="ml-2 text-accent transition group-hover:translate-x-1">→</span>
       </a>
     </div>
+    {params.erro === "criar-campanha" && <p role="alert" className="mt-5 border border-red-500/50 bg-red-950/30 p-3 text-sm">Não foi possível criar a campanha. Verifique o nome e tente novamente. Se o problema continuar, envie esta mensagem ao administrador do Chronicle.</p>}
     <section className="card mt-8 !p-4 sm:!p-6">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div><p className="text-xs font-semibold tracking-[.25em] text-accent">CHRONICLE MULTIVERSE</p><h2 className="font-display text-4xl">{t.campaigns}</h2></div>
