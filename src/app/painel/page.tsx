@@ -29,6 +29,7 @@ export default async function Panel({searchParams}:{searchParams:Promise<{erro?:
       </a>
     </div>
     {params.erro === "criar-campanha" && <p role="alert" className="mt-5 border border-red-500/50 bg-red-950/30 p-3 text-sm">Não foi possível criar a campanha. Verifique o nome e tente novamente. Se o problema continuar, envie esta mensagem ao administrador do Chronicle.</p>}
+    <a href="/chat" className="mt-5 flex items-center justify-between gap-4 border border-accent bg-[#17181a] p-4 shadow-[5px_5px_0_rgb(var(--accent))] transition hover:bg-accent/10"><span><span className="block text-xs tracking-[.2em] text-accent">CHRONICLE COMMUNITY</span><strong className="mt-1 block font-display text-2xl">Chat da comunidade</strong><span className="mt-1 block text-sm text-muted">Converse fora das campanhas e compartilhe imagens.</span></span><span className="text-3xl text-accent">→</span></a>
     <section className="card mt-8 !p-4 sm:!p-6">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div><p className="text-xs font-semibold tracking-[.25em] text-accent">CHRONICLE MULTIVERSE</p><h2 className="font-display text-4xl">{t.campaigns}</h2></div>
