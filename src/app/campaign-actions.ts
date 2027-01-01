@@ -23,7 +23,7 @@ export async function createCampaign(f:FormData) {
  const db=await createClient(),universe=text(f,"universe");
  const {data:{user}}=await db.auth.getUser();if(!user)redirect("/entrar");
  const {data:admin}=await db.rpc("is_admin");if(!admin)redirect("/painel");
- const {data,error}=await db.from("campaigns").insert({name:text(f,"name"),universe_id:["hunter-x-hunter","bleach","livre"].includes(universe)?universe:"gachiakuta"}).select("id").single();
+ const {data,error}=await db.from("campaigns").insert({name:text(f,"name"),universe_id:["hunter-x-hunter","bleach","fire-force","livre"].includes(universe)?universe:"gachiakuta"}).select("id").single();
  if(error)console.log("ERRO CAMPANHA:",error.message);
  redirect(data?`/campanha/${data.id}`:"/painel");
 }
@@ -62,4 +62,20 @@ export async function setApproved(f:FormData) {
  if(!gm)redirect(`/campanha/${campaign}`);
  await db.from("characters").update({approved:text(f,"approved")==="true"}).eq("id",id).eq("campaign_id",campaign);
  revalidatePath(`/campanha/${campaign}`);
+}
+
+export async function saveFireForceCharacter(f:FormData){
+ const campaign=text(f,"campaign"),id=text(f,"id"),name=text(f,"name"),db=await createClient();
+ const {data:{user}}=await db.auth.getUser();if(!user)redirect("/entrar");
+ const {data:member}=await db.from("campaign_members").select("role").eq("campaign_id",campaign).eq("user_id",user.id).maybeSingle();
+ if(!member||member.role==="observer")redirect("/painel");
+ const gm=member.role==="owner"||member.role==="master";
+ if(id){const {data:existing}=await db.from("characters").select("owner_id,campaign_id").eq("id",id).maybeSingle();if(!existing||existing.campaign_id!==campaign||(!gm&&existing.owner_id!==user.id))redirect(`/campanha/${campaign}?msg=forbidden`);}
+ const generation=text(f,"generation"),company=text(f,"company");
+ if(name.length<2||name.length>80||!["first","second","third","hybrid","none"].includes(generation)||!["1","2","3","4","5","6","7","8","White-Clad","Civil"].includes(company))redirect(`/campanha/${campaign}?msg=invalid`);
+ const attributes=Object.fromEntries(["forca","agilidade","resistencia","percepcao","intelecto","controle","presenca"].map(k=>[k,Math.max(0,Math.min(30,Number(f.get(k))||0))]));
+ const sheet={universe:"fire-force",generation,company,role:text(f,"role"),manifestation:text(f,"manifestation"),specialty:text(f,"specialty"),adolla:text(f,"adolla"),history:text(f,"history"),attributes,resource:{name:generation==="none"?"Fôlego":"Calor",current:10,max:10},techniques:[]};
+ const row={name,sheet,...(gm?{}:{approved:false})};
+ const result=id?await db.from("characters").update(row).eq("id",id).eq("campaign_id",campaign):await db.from("characters").insert({...row,campaign_id:campaign,owner_id:user.id});
+ revalidatePath(`/campanha/${campaign}`);redirect(`/campanha/${campaign}?msg=${result.error?"failed":"saved"}`);
 }

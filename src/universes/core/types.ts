@@ -2,5 +2,5 @@
 export interface UniverseModule {
   id: string;
   name: string;
-  summaryKey: "gachiakutaSummary" | "hunterXHunterSummary" | "bleachSummary";
+  summaryKey: "gachiakutaSummary" | "hunterXHunterSummary" | "bleachSummary" | "fireForceSummary";
 }
