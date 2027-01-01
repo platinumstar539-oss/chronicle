@@ -11,6 +11,7 @@ import { CharacterImageUpload } from "@/components/character-image-upload";
 import { Sheet,type Character } from "./ficha";
 import { BleachCampaign } from "./bleach";
 import { CampaignHeader } from "./campaign-header";
+import { CampaignJoinCard } from "./join-card";
 export default async function Campaign({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{msg?:string}>}) {
  const locale=toLocale((await cookies()).get("locale")?.value),t=dictionaries[locale];const {id}=await params;const {msg}=await searchParams;
  const db=await createClient();const {data:{user}}=await db.auth.getUser();if(!user)redirect("/entrar");
@@ -22,7 +23,7 @@ export default async function Campaign({params,searchParams}:{params:Promise<{id
  const {data:member}=await db.from("campaign_members").select("role").eq("campaign_id",id).eq("user_id",user.id).maybeSingle();
  // The administrator who owns a campaign remains its owner even if a membership read is temporarily unavailable.
  const me=member??(admin&&campaign.owner_id===user.id?{role:"owner" as const}:null);
- if(!me)notFound();
+ if(!me){const {data:requests}=await db.rpc("my_campaign_join_requests");const request=(requests??[]).find((r:{campaign_id:string})=>r.campaign_id===id);return <CampaignJoinCard campaignId={id} campaignName={campaign.name} status={request?.status}/>;}
  if(campaign.universe_id==="bleach")return <BleachCampaign id={id} name={campaign.name} gm={me.role==="owner"||me.role==="master"} userId={user.id} owner={me.role==="owner"} canCreate={me.role!=="observer"} msg={msg}/>;
  if(campaign.universe_id==="hunter-x-hunter")return <HunterCampaign id={id} name={campaign.name} gm={me.role==="owner"||me.role==="master"} userId={user.id} owner={me.role==="owner"} canCreate={me.role!=="observer"}/>;
  const gm=me.role==="owner"||me.role==="master";
