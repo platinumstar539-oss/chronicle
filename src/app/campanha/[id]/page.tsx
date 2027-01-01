@@ -11,6 +11,7 @@ import { CharacterImageUpload } from "@/components/character-image-upload";
 import { Sheet,type Character } from "./ficha";
 import { BleachCampaign } from "./bleach";
 import { CampaignHeader } from "./campaign-header";
+import { FireForceCampaign } from "./fire-force";
 export default async function Campaign({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{msg?:string}>}) {
  const locale=toLocale((await cookies()).get("locale")?.value),t=dictionaries[locale];const {id}=await params;const {msg}=await searchParams;
  const db=await createClient();const {data:{user}}=await db.auth.getUser();if(!user)redirect("/entrar");
@@ -23,6 +24,7 @@ export default async function Campaign({params,searchParams}:{params:Promise<{id
  // The administrator who owns a campaign remains its owner even if a membership read is temporarily unavailable.
  const me=member??(admin&&campaign.owner_id===user.id?{role:"owner" as const}:null);
  if(!me)notFound();
+ if(campaign.universe_id==="fire-force")return <FireForceCampaign id={id} name={campaign.name} gm={me.role==="owner"||me.role==="master"} userId={user.id} canCreate={me.role!=="observer"} msg={msg}/>;
  if(campaign.universe_id==="bleach")return <BleachCampaign id={id} name={campaign.name} gm={me.role==="owner"||me.role==="master"} userId={user.id} owner={me.role==="owner"} canCreate={me.role!=="observer"} msg={msg}/>;
  if(campaign.universe_id==="hunter-x-hunter")return <HunterCampaign id={id} name={campaign.name} gm={me.role==="owner"||me.role==="master"} userId={user.id} owner={me.role==="owner"} canCreate={me.role!=="observer"}/>;
  const gm=me.role==="owner"||me.role==="master";
