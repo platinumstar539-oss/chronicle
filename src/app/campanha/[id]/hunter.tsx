@@ -5,6 +5,7 @@ import { addMember } from "../../campaign-actions";
 import { CharacterImageUpload } from "@/components/character-image-upload";
 import { HunterSheetForm } from "./hunter-sheet-form";
 import { CampaignHeader } from "./campaign-header";
+import { RadarChart } from "@/components/radar-chart";
 type Row={id:string;name:string;owner_id:string;approved:boolean;image_url:string|null;sheet:Record<string,any>};
 export async function HunterCampaign({id,name,gm,userId,owner,canCreate}:{id:string;name:string;gm:boolean;userId:string;owner:boolean;canCreate:boolean}) {
  const db=await createClient();
@@ -19,6 +20,7 @@ export async function HunterCampaign({id,name,gm,userId,owner,canCreate}:{id:str
    <div className="mt-4 grid gap-4 md:grid-cols-[180px_1fr]"><div><h3 className="font-display text-2xl">{c.name}</h3><p className="mt-2">Nível {c.sheet.level??1} · XP {c.sheet.xp??0} · PV {c.sheet.currentPv??r.pv}/{r.pv} · PA {c.sheet.currentPa??r.pa}/{r.pa} · Fadiga {c.sheet.fatigue??0}/6</p>
     <p className="mt-2">Afinidade: {c.sheet.nen?.primary??"A descobrir"} · Domínio: {c.sheet.nen?.domains?.[c.sheet.nen?.primary]??0}/5</p>
     <p className="mt-2 text-sm text-muted">Atributos: {ATTRIBUTES.map(k=>`${k.toUpperCase()} ${a[k]??0}`).join(" · ")}</p>
+    <RadarChart theme="hunter" max={3} values={a} labels={{for:"Força",agi:"Agilidade",vig:"Vigor",int:"Intelecto",per:"Percepção",tec:"Técnica",esp:"Espírito",pre:"Presença"}} />
     <p className="mt-2 text-sm text-muted">Perícias: {SKILLS.filter(([k])=>(c.sheet.skills?.[k]??0)>0).map(([k,l])=>`${l} +${c.sheet.skills[k]}`).join(" · ")||"Nenhuma distribuída"}</p>
     <p className="mt-2 text-sm"><b>Hatsu:</b> {c.sheet.hatsu?.name||"Ainda não registrado"} — {c.sheet.hatsu?.concept||""}</p>
     <p className="mt-2 text-sm"><b>História:</b> {c.sheet.profile?.history||"Não registrada"}</p>
