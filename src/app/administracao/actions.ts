@@ -45,3 +45,12 @@ export async function changeAccountRole(form:FormData){
  revalidatePath("/administracao");revalidatePath("/painel");
  redirect(error?"/administracao?erro=papel":"/administracao?ok=account-role");
 }
+
+export async function setAccountSuspension(form:FormData){
+ const db=await requireAdmin();
+ const target=value(form,"user"),suspend=value(form,"suspend")==="true";
+ if(!target)redirect("/administracao?erro=dados");
+ const {error}=await db.rpc("admin_set_user_ban",{target,should_ban:suspend});
+ revalidatePath("/administracao");revalidatePath("/painel");
+ redirect(error?"/administracao?erro=suspensao":`/administracao?ok=${suspend?"suspended":"reactivated"}`);
+}
