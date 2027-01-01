@@ -33,12 +33,12 @@ export default async function Panel() {
       {campaigns?.length ? <div className="grid gap-3 sm:grid-cols-2">
         {campaigns.map((c: { id: string; name: string; universe_id: string })=><a key={c.id} href={`/campanha/${c.id}`} className="flex min-w-0 gap-4 border border-white/15 bg-black/40 p-3 transition hover:border-accent">
           <AnimeCampaignCover universe={c.universe_id}/>
-          <span className="flex min-w-0 flex-col justify-center"><strong className="font-display text-2xl leading-tight">{c.name}</strong><span className="mt-1 text-xs uppercase tracking-wider text-muted">{c.universe_id === "hunter-x-hunter" ? "Hunter × Hunter" : c.universe_id === "blue-lock" ? "Blue Lock" : c.universe_id === "bleach" ? "Bleach" : c.universe_id === "livre" ? "Sistema livre" : "Gachiakuta"}</span><span className="mt-3 text-sm text-accent">Abrir campanha →</span></span>
+          <span className="flex min-w-0 flex-col justify-center"><strong className="font-display text-2xl leading-tight">{c.name}</strong><span className="mt-1 text-xs uppercase tracking-wider text-muted">{c.universe_id === "hunter-x-hunter" ? "Hunter × Hunter" : c.universe_id === "blue-lock" ? "Blue Lock" : c.universe_id === "bleach" ? "Bleach" : c.universe_id === "avatar" ? "Avatar: A Lenda de Aang" : c.universe_id === "livre" ? "Sistema livre" : "Gachiakuta"}</span><span className="mt-3 text-sm text-accent">Abrir campanha →</span></span>
         </a>)}
       </div> : <p className="text-sm text-muted">Você ainda não participa de nenhuma campanha.</p>}
       {admin&&<form action={createCampaign} className="mt-6 flex flex-wrap gap-2 border-t border-white/15 pt-5">
         <input name="name" required maxLength={80} aria-label={t.name} placeholder={t.name} className="min-w-0 flex-1 border border-muted bg-bg p-2"/>
-        <select name="universe" aria-label="Sistema"><option value="gachiakuta">Gachiakuta</option><option value="bleach">Bleach</option><option value="blue-lock">Blue Lock</option><option value="hunter-x-hunter">Hunter × Hunter</option><option value="livre">Sistema livre</option></select>
+        <select name="universe" aria-label="Sistema"><option value="gachiakuta">Gachiakuta</option><option value="bleach">Bleach</option><option value="avatar">Avatar: A Lenda de Aang</option><option value="blue-lock">Blue Lock</option><option value="hunter-x-hunter">Hunter × Hunter</option><option value="livre">Sistema livre</option></select>
         <button className="bg-ink px-4 py-2 font-semibold text-bg">{t.createCampaign}</button>
       </form>}
     </section>
