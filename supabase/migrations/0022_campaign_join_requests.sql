@@ -51,3 +51,18 @@ begin
 end $$;
 revoke all on function public.admin_review_campaign_request(uuid,text) from public;
 grant execute on function public.admin_review_campaign_request(uuid,text) to authenticated;
+
+create or replace function public.admin_list_campaign_join_requests()
+returns table(id uuid,campaign_id uuid,campaign_name text,user_id uuid,email text,display_name text,created_at timestamptz)
+language sql stable security definer set search_path=public as $$
+ select r.id,r.campaign_id,c.name,r.user_id,u.email,
+   coalesce(nullif(u.raw_user_meta_data->>'name',''),nullif(u.raw_user_meta_data->>'full_name',''),split_part(coalesce(u.email,'Participante'),'@',1)),
+   r.created_at
+ from public.campaign_join_requests r
+ join public.campaigns c on c.id=r.campaign_id
+ join auth.users u on u.id=r.user_id
+ where r.status='pending' and public.is_admin()
+ order by r.created_at asc
+$$;
+revoke all on function public.admin_list_campaign_join_requests() from public;
+grant execute on function public.admin_list_campaign_join_requests() to authenticated;
