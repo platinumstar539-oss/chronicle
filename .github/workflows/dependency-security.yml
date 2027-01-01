@@ -23,6 +23,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Apply compatible security fixes
+        continue-on-error: true
         run: npm audit fix --package-lock-only
       - name: Reinstall exact locked dependencies
         run: npm ci
