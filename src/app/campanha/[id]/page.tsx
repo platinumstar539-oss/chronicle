@@ -10,6 +10,7 @@ import { DeleteSheet } from "@/components/delete-sheet";
 import { CharacterImageUpload } from "@/components/character-image-upload";
 import { Sheet,type Character } from "./ficha";
 import { BleachCampaign } from "./bleach";
+import { AvatarCampaign } from "./avatar";
 import { CampaignHeader } from "./campaign-header";
 import { FireForceCampaign } from "./fire-force";
 import { CampaignJoinCard } from "./join-card";
@@ -25,6 +26,7 @@ export default async function Campaign({params,searchParams}:{params:Promise<{id
  // The administrator who owns a campaign remains its owner even if a membership read is temporarily unavailable.
  const me=member??(admin&&campaign.owner_id===user.id?{role:"owner" as const}:null);
  if(!me){const {data:requests}=await db.rpc("my_campaign_join_requests");const request=(requests??[]).find((r:{campaign_id:string})=>r.campaign_id===id);return <CampaignJoinCard campaignId={id} campaignName={campaign.name} status={request?.status}/>;}
+ if(campaign.universe_id==="avatar")return <AvatarCampaign id={id} name={campaign.name} gm={me.role==="owner"||me.role==="master"} userId={user.id} owner={me.role==="owner"} canCreate={me.role!=="observer"} msg={msg}/>;
  if(campaign.universe_id==="fire-force")return <FireForceCampaign id={id} name={campaign.name} gm={me.role==="owner"||me.role==="master"} userId={user.id} canCreate={me.role!=="observer"} msg={msg}/>;
  if(campaign.universe_id==="bleach")return <BleachCampaign id={id} name={campaign.name} gm={me.role==="owner"||me.role==="master"} userId={user.id} owner={me.role==="owner"} canCreate={me.role!=="observer"} msg={msg}/>;
  if(campaign.universe_id==="hunter-x-hunter")return <HunterCampaign id={id} name={campaign.name} gm={me.role==="owner"||me.role==="master"} userId={user.id} owner={me.role==="owner"} canCreate={me.role!=="observer"}/>;
