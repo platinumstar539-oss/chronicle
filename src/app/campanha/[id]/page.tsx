@@ -14,8 +14,15 @@ import { CampaignHeader } from "./campaign-header";
 export default async function Campaign({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{msg?:string}>}) {
  const locale=toLocale((await cookies()).get("locale")?.value),t=dictionaries[locale];const {id}=await params;const {msg}=await searchParams;
  const db=await createClient();const {data:{user}}=await db.auth.getUser();if(!user)redirect("/entrar");
- const {data:campaign}=await db.from("campaigns").select().eq("id",id).single();if(!campaign)notFound();
- const {data:me}=await db.from("campaign_members").select("role").eq("campaign_id",id).eq("user_id",user.id).single();if(!me)notFound();
+ const {data:campaignRow}=await db.from("campaigns").select().eq("id",id).maybeSingle();
+ const {data:admin}=await db.rpc("is_admin");
+ const {data:visible}=campaignRow?{data:null}:await db.rpc("chronicle_visible_campaigns");
+ const campaign=campaignRow??(visible??[]).find((item:{id:string})=>item.id===id)??null;
+ if(!campaign)notFound();
+ const {data:member}=await db.from("campaign_members").select("role").eq("campaign_id",id).eq("user_id",user.id).maybeSingle();
+ // The administrator who owns a campaign remains its owner even if a membership read is temporarily unavailable.
+ const me=member??(admin&&campaign.owner_id===user.id?{role:"owner" as const}:null);
+ if(!me)notFound();
  if(campaign.universe_id==="bleach")return <BleachCampaign id={id} name={campaign.name} gm={me.role==="owner"||me.role==="master"} userId={user.id} owner={me.role==="owner"} canCreate={me.role!=="observer"} msg={msg}/>;
  if(campaign.universe_id==="hunter-x-hunter")return <HunterCampaign id={id} name={campaign.name} gm={me.role==="owner"||me.role==="master"} userId={user.id} owner={me.role==="owner"} canCreate={me.role!=="observer"}/>;
  const gm=me.role==="owner"||me.role==="master";
