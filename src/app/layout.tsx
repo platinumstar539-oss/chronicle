@@ -16,6 +16,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <nav className="flex flex-wrap gap-5 border-b-4 border-accent bg-black px-6 py-3 font-display text-xl">
           <a href="/" className="text-accent">CHRONICLE</a>
           <a href="/painel">Painel</a>
+          <a href="/chat" className="text-accent">Chat</a>
           <span className="text-muted">Gachiakuta:</span>
           <a href="/personagens">Personagens</a>
           <a href="/enciclopedia">Enciclopédia</a>
