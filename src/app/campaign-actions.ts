@@ -24,8 +24,13 @@ export async function createCampaign(f:FormData) {
  const {data:{user}}=await db.auth.getUser();if(!user)redirect("/entrar");
  const {data:admin}=await db.rpc("is_admin");if(!admin)redirect("/painel");
  const {data,error}=await db.from("campaigns").insert({name:text(f,"name"),universe_id:["hunter-x-hunter","bleach","avatar","fire-force","blue-lock","livre"].includes(universe)?universe:"gachiakuta"}).select("id").single();
- if(error)console.log("ERRO CAMPANHA:",error.message);
- redirect(data?`/campanha/${data.id}`:"/painel");
+ if(error) {
+  console.error("ERRO CAMPANHA:",error.message);
+  redirect("/painel?erro=criar-campanha");
+ }
+ if(!data?.id) redirect("/painel?erro=criar-campanha");
+ revalidatePath("/painel");
+ redirect(`/campanha/${data.id}`);
 }
 export async function addMember(f:FormData) {
  const id=text(f,"campaign");const {data,error}=await(await createClient()).rpc("add_member",{c:id,member_email:text(f,"email")});
