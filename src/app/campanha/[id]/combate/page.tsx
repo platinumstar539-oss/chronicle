@@ -1,18 +1,19 @@
 import { requireCampaignManager } from "@/lib/campaign-access";
 import { Refresh } from "@/components/refresh";
 import { addCharacter, addEnemy, endCombat, nextTurn, updateCombatant } from "../../../combat-actions";
+import { AvatarCombatGuide } from "../avatar-combat-guide";
 const effects = { cansado: "Cansado: -2 em testes físicos exigentes", atordoado: "Atordoado: dificuldade em ações complexas", imobilizado: "Imobilizado: não se movimenta normalmente", ferido: "Ferido: penalidade conforme a gravidade", exausto: "Exausto: capacidade física reduzida", desorientado: "Desorientado: penalidade em percepção", "instável": "Instável: dificuldade para controlar movimentos" };
 export default async function Combat({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const db = await requireCampaignManager(id);
-  const { data: gm } = await db.rpc("has_role", { c: id, roles: ["owner", "master"] });
+  const { data: campaign } = await db.from("campaigns").select("universe_id").eq("id", id).maybeSingle();\n  const { data: gm } = await db.rpc("has_role", { c: id, roles: ["owner", "master"] });
   const { data: list } = await db.from("combatants").select().eq("campaign_id", id).order("initiative", { ascending: false }).order("id");
   const { data: state } = await db.from("combat_state").select("round").eq("campaign_id", id).maybeSingle();
   const { data: characters } = await db.from("characters").select("id,name,sheet").eq("campaign_id", id);
   const hidden = <input type="hidden" name="campaign" value={id} />;
   return (
     <main className="mx-auto max-w-3xl px-6 py-8">
-      <Refresh />
+      <Refresh />\n      {campaign?.universe_id === "avatar" && <AvatarCombatGuide />}
       <a href={`/campanha/${id}`} className="underline">Voltar à campanha</a>
       <h1 className="mt-4 font-display text-5xl">Combate: rodada {state?.round ?? 1}</h1>
       {gm && <div className="mt-6 flex gap-5"><form action={nextTurn}>{hidden}<button className="bg-ink px-4 py-2 font-semibold text-bg">Próximo turno</button></form><form action={endCombat}>{hidden}<button className="underline">Encerrar combate</button></form></div>}
