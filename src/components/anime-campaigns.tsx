@@ -1,4 +1,5 @@
 const animeCampaigns = [
+  { id: "avatar", name: "AVATAR: A LENDA DE AANG", subtitle: "Quatro nações · Dobra elemental · Equilíbrio", image: "https://upload.wikimedia.org/wikipedia/en/8/86/Avatar The Last Airbender title.jpg", href: "/painel", tone: "border-sky-500" },
   { id: "bleach", name: "BLEACH", subtitle: "Soul Society · Caminhos espirituais", image: "https://de7i3bh7bgh0d.cloudfront.net/2022/08/05/21/55/15/48fda26b-d424-46fd-829e-52e5be0012c5/BLE_ThousandYearBloodWar_DigitalPoster_1200_FINAL.jpg", href: "/bleach/personagens", tone: "border-red-600" },
   { id: "blue-lock", name: "BLUE LOCK", subtitle: "Projeto de futebol · Ego e evolução", image: "https://bluelock-anime-en.com/wp-content/themes/anime/assets/images/gallery03.jpg", href: "/painel", tone: "border-sky-500" },
   { id: "gachiakuta", name: "GACHIAKUTA", subtitle: "Esfera · Solo · Instrumentos Vitais", image: "https://www.gachiakuta-anime.com/assets/img/gallery/gallery_kv_2.jpg", href: "/personagens", tone: "border-red-600" },
