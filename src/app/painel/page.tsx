@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { dictionaries, toLocale } from "@/i18n";
 import { createClient } from "@/lib/supabase/server";
 import { AnimeCampaignCover } from "@/components/anime-campaigns";
-import { createCampaign } from "../campaign-actions";
+import { createCampaign,requestCampaignParticipation } from "../campaign-actions";
 import { createInvite, revokeInvite } from "../auth-actions";
 export default async function Panel() {
   const t = dictionaries[toLocale((await cookies()).get("locale")?.value)];
@@ -12,7 +12,9 @@ export default async function Panel() {
   if (!user) redirect("/entrar");
   const { data: admin } = await db.rpc("is_admin");
   const { data: invites } = admin ? await db.from("invitations").select().is("used_at", null).order("expires_at") : { data: [] };
-  const { data: campaigns } = await db.rpc("chronicle_visible_campaigns");
+  const [{ data: campaigns },{data: memberships},{data: requests}] = await Promise.all([db.rpc("chronicle_visible_campaigns"),db.rpc("my_campaign_memberships"),db.rpc("my_campaign_join_requests")]);
+  const memberIds=new Set((memberships??[]).map((m:{campaign_id:string})=>m.campaign_id));
+  const requestByCampaign=new Map((requests??[]).map((r:{campaign_id:string;status:string})=>[r.campaign_id,r.status]));
   const host = (await headers()).get("host") ?? "";
   const origin = `${host.startsWith("localhost") ? "http" : "https"}://${host}`;
   return <main className="mx-auto max-w-4xl px-6 py-10">
@@ -31,10 +33,11 @@ export default async function Panel() {
         <span className="text-sm text-muted">{campaigns?.length ?? 0} campanha(s)</span>
       </div>
       {campaigns?.length ? <div className="grid gap-3 sm:grid-cols-2">
-        {campaigns.map((c: { id: string; name: string; universe_id: string })=><a key={c.id} href={`/campanha/${c.id}`} className="flex min-w-0 gap-4 border border-white/15 bg-black/40 p-3 transition hover:border-accent">
+        {campaigns.map((c: { id: string; name: string; universe_id: string })=><div key={c.id} className="flex min-w-0 gap-4 border border-white/15 bg-black/40 p-3 transition hover:border-accent">
           <AnimeCampaignCover universe={c.universe_id}/>
-          <span className="flex min-w-0 flex-col justify-center"><strong className="font-display text-2xl leading-tight">{c.name}</strong><span className="mt-1 text-xs uppercase tracking-wider text-muted">{c.universe_id === "hunter-x-hunter" ? "Hunter × Hunter" : c.universe_id === "blue-lock" ? "Blue Lock" : c.universe_id === "bleach" ? "Bleach" : c.universe_id === "livre" ? "Sistema livre" : "Gachiakuta"}</span><span className="mt-3 text-sm text-accent">Abrir campanha →</span></span>
-        </a>)}
+          <span className="flex min-w-0 flex-1 flex-col justify-center"><strong className="font-display text-2xl leading-tight">{c.name}</strong><span className="mt-1 text-xs uppercase tracking-wider text-muted">{c.universe_id === "hunter-x-hunter" ? "Hunter × Hunter" : c.universe_id === "blue-lock" ? "Blue Lock" : c.universe_id === "bleach" ? "Bleach" : c.universe_id === "livre" ? "Sistema livre" : "Gachiakuta"}</span><span className="mt-3 text-sm text-accent">{memberIds.has(c.id)?"Você participa desta campanha":requestByCampaign.get(c.id)==="pending"?"Solicitação enviada":requestByCampaign.get(c.id)==="rejected"?"Solicitação recusada":"Vagas para participação"}</span></span>
+          {memberIds.has(c.id)?<a href={`/campanha/${c.id}`} className="self-center whitespace-nowrap text-sm text-accent underline">Abrir →</a>:requestByCampaign.get(c.id)==="pending"||requestByCampaign.get(c.id)==="rejected"?null:<form action={requestCampaignParticipation} className="self-center"><input type="hidden" name="campaign" value={c.id}/><button className="border border-accent px-3 py-2 text-xs font-semibold text-accent hover:bg-accent hover:text-black">Participar</button></form>}
+        </div>)}
       </div> : <p className="text-sm text-muted">Você ainda não participa de nenhuma campanha.</p>}
       {admin&&<form action={createCampaign} className="mt-6 flex flex-wrap gap-2 border-t border-white/15 pt-5">
         <input name="name" required maxLength={80} aria-label={t.name} placeholder={t.name} className="min-w-0 flex-1 border border-muted bg-bg p-2"/>

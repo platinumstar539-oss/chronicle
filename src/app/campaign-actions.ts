@@ -5,6 +5,20 @@ import { createClient } from "@/lib/supabase/server";
 import { infoFields, progressFields } from "@/universes/gachiakuta/labels";
 import { ATTRIBUTES, SKILL_KEYS, validAttributes, validSkills, type Attributes, type Skills } from "@/universes/gachiakuta/rules";
 const text=(f:FormData,k:string)=>String(f.get(k)??"").trim();
+export async function requestCampaignParticipation(f:FormData) {
+ const campaign=text(f,"campaign"),db=await createClient();
+ const {data:{user}}=await db.auth.getUser();if(!user)redirect("/entrar");
+ const {data:visible}=await db.rpc("chronicle_visible_campaigns");
+ if(!(visible??[]).some((c:{id:string})=>c.id===campaign))redirect("/painel");
+ const {data:members}=await db.rpc("my_campaign_memberships");
+ if((members??[]).some((m:{campaign_id:string})=>m.campaign_id===campaign))redirect(`/campanha/${campaign}`);
+ const {data:requests}=await db.rpc("my_campaign_join_requests");
+ const existing=(requests??[]).find((r:{campaign_id:string})=>r.campaign_id===campaign);
+ if(existing?.status==="pending")redirect(`/campanha/${campaign}?msg=request-pending`);
+ const {error}=await db.from("campaign_join_requests").insert({campaign_id:campaign,user_id:user.id,status:"pending"});
+ revalidatePath("/painel");revalidatePath("/administracao");
+ redirect(`/campanha/${campaign}?msg=${error?"request-failed":"request-pending"}`);
+}
 export async function createCampaign(f:FormData) {
  const db=await createClient(),universe=text(f,"universe");
  const {data:{user}}=await db.auth.getUser();if(!user)redirect("/entrar");

@@ -12,6 +12,14 @@ async function requireAdmin(){
  if(error||!admin)redirect("/painel");
  return db;
 }
+export async function reviewCampaignJoinRequest(form:FormData){
+ const db=await requireAdmin();
+ const request=value(form,"request"),decision=value(form,"decision");
+ if(!request||!["approved","rejected"].includes(decision))redirect("/administracao?erro=solicitacao");
+ const {error}=await db.rpc("admin_review_campaign_request",{request_id:request,decision});
+ revalidatePath("/administracao");revalidatePath("/painel");
+ redirect(error?"/administracao?erro=solicitacao":`/administracao?ok=${decision==="approved"?"join-approved":"join-rejected"}`);
+}
 export async function changeMemberRole(form:FormData){
  const db=await requireAdmin();
  const campaign=value(form,"campaign"),target=value(form,"user"),role=value(form,"role");
