@@ -2,7 +2,6 @@ const animeCampaigns = [
   { id: "bleach", name: "BLEACH", subtitle: "Soul Society · Caminhos espirituais", image: "https://de7i3bh7bgh0d.cloudfront.net/2022/08/05/21/55/15/48fda26b-d424-46fd-829e-52e5be0012c5/BLE_ThousandYearBloodWar_DigitalPoster_1200_FINAL.jpg", href: "/bleach/personagens", tone: "border-red-600" },
   { id: "blue-lock", name: "BLUE LOCK", subtitle: "Projeto de futebol · Ego e evolução", image: "https://bluelock-anime-en.com/wp-content/themes/anime/assets/images/gallery03.jpg", href: "/painel", tone: "border-sky-500" },
   { id: "fire-force", name: "FIRE FORCE", subtitle: "Pirocinese · Companhias especiais · Adolla", image: "https://fireforce-anime.jp/assets/img/top/kv.jpg", href: "/painel", tone: "border-orange-500" },
-  { id: "fire-force", name: "FIRE FORCE", subtitle: "Pirocinese · Companhias especiais · Adolla", image: "https://fireforce-anime.jp/assets/img/top/kv.jpg", href: "/painel", tone: "border-orange-500" },
   { id: "gachiakuta", name: "GACHIAKUTA", subtitle: "Esfera · Solo · Instrumentos Vitais", image: "https://www.gachiakuta-anime.com/assets/img/gallery/gallery_kv_2.jpg", href: "/personagens", tone: "border-red-600" },
   { id: "hunter-x-hunter", name: "HUNTER × HUNTER", subtitle: "Nen · Associações · Exploração", image: "https://www.ntv.co.jp/english/pc/user_images/k3d60px4jdfpi78f5v10ttmr9nihfy.jpg", href: "/painel", tone: "border-emerald-500" },
 ] as const;
