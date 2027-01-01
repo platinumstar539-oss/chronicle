@@ -25,16 +25,16 @@ t("air_sphere","Esfera de Ar","air","defesa",2,2,"Pessoal","Correntes circulares
 t("air_vacuum","Vórtice de Ar","air","controle",3,3,"Raio 5 m","Cria corrente que desloca objetos leves e desequilibra alvos.","Não remove o ar de pulmões nem incapacita automaticamente."),
 t("air_flight","Voo Livre","air","especial",5,6,"Pessoal","Permite voo sustentado por domínio excepcional do ar.","Desbloqueio narrativo extraordinário; incompatível com apego material profundo na tradição mostrada.")
 ];
-export const UNLOCKS:Unlock[]=[
-{id:"water_plant","Dobra de Plantas","water",3,["Treinar com um mestre ou comunidade que manipule água em plantas","Demonstrar controle fino de água em matéria orgânica"]},
-{id:"water_blood","Dobra de Sangue","water",6,["Aprovação explícita do mestre","Evento narrativo extremo e domínio avançado de água"],risk:"Técnica coercitiva e excepcional; não é permitida como poder inicial nem garante controle inevitável."},
-{id:"earth_sand","Dobra de Areia","earth",2,["Treinar em ambiente arenoso","Aprender a sentir e conduzir partículas soltas"]},
-{id:"earth_metal","Dobra de Metal","earth",4,["Nível 4 ou superior","Treinamento específico e cena de descoberta do controle das impurezas"]},
-{id:"earth_lava","Dobra de Lava","earth",6,["Aprovação do mestre","Condição rara e arco narrativo próprio"],risk:"Especialização excepcional, não uma escolha automática por nível."},
-{id:"earth_glass","Dobra de Vidro","earth",5,["Treinamento avançado de precisão","Acesso a material e demonstração em jogo"]},
-{id:"fire_lightning","Dobra de Raios","fire",5,["Domínio avançado de fogo","Treinamento de separação de energias e disciplina emocional"]},
-{id:"fire_combustion","Combustão","fire",6,["Traço excepcional aprovado pelo mestre","Arco narrativo e controle muito avançado"],risk:"Não é aprendida por treino comum nem deve ser escolhida livremente na criação."},
-{id:"air_spirit","Projeção Espiritual","air",4,["Treinamento espiritual específico","Disciplina e cena de separação consciente"]},
+{id:"water_plant",name:"Dobra de Plantas",path:"water",level:3,requirements:["Treinar com um mestre ou comunidade que manipule água em plantas","Demonstrar controle fino de água em matéria orgânica"]},
+{id:"water_blood",name:"Dobra de Sangue",path:"water",level:6,requirements:["Aprovação explícita do mestre","Evento narrativo extremo e domínio avançado de água"],risk:"Técnica coercitiva e excepcional; não é permitida como poder inicial nem garante controle inevitável."},
+{id:"earth_sand",name:"Dobra de Areia",path:"earth",level:2,requirements:["Treinar em ambiente arenoso","Aprender a sentir e conduzir partículas soltas"]},
+{id:"earth_metal",name:"Dobra de Metal",path:"earth",level:4,requirements:["Nível 4 ou superior","Treinamento específico e cena de descoberta do controle das impurezas"]},
+{id:"earth_lava",name:"Dobra de Lava",path:"earth",level:6,requirements:["Aprovação do mestre","Condição rara e arco narrativo próprio"],risk:"Especialização excepcional, não uma escolha automática por nível."},
+{id:"earth_glass",name:"Dobra de Vidro",path:"earth",level:5,requirements:["Treinamento avançado de precisão","Acesso a material e demonstração em jogo"]},
+{id:"fire_lightning",name:"Dobra de Raios",path:"fire",level:5,requirements:["Domínio avançado de fogo","Treinamento de separação de energias e disciplina emocional"]},
+{id:"fire_combustion",name:"Combustão",path:"fire",level:6,requirements:["Traço excepcional aprovado pelo mestre","Arco narrativo e controle muito avançado"],risk:"Não é aprendida por treino comum nem deve ser escolhida livremente na criação."},
+{id:"air_spirit",name:"Projeção Espiritual",path:"air",level:4,requirements:["Treinamento espiritual específico","Disciplina e cena de separação consciente"]},
+{id:"air_flight",name:"Voo Livre",path:"air",level:6,requirements:["Condição narrativa extraordinária","Domínio excepcional da dobra de ar"],risk:"Não é simplesmente uma técnica comprada com XP."},
 {id:"air_flight","Voo Livre","air",6,["Condição narrativa extraordinária","Domínio excepcional da dobra de ar"],risk:"Não é simplesmente uma técnica comprada com XP."}
 ];
 export const NON_BENDER_PATHS=[
