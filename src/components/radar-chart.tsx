@@ -19,13 +19,13 @@ export function RadarChart({ title = "Perfil de atributos", values, labels, max,
   if (keys.length < 3) return null;
   const paletteForTheme = palette[theme];
   const cx = 180, cy = 145, radius = 94, labelRadius = 128;
-  const point = (index: number, value: number, scale: number) => {
+  const point = (index: number, scale: number) => {
     const angle = -Math.PI / 2 + (Math.PI * 2 * index) / keys.length;
     const distance = radius * scale;
     return [cx + Math.cos(angle) * distance, cy + Math.sin(angle) * distance] as const;
   };
-  const polygon = (scale: number) => keys.map((key, i) => point(i, 0, scale).join(",")).join(" ");
-  const dataPolygon = keys.map((key, i) => point(i, 0, Math.max(0, Math.min(max, Number(values[key] ?? 0))) / max).join(",")).join(" ");
+  const polygon = (scale: number) => keys.map((key, i) => point(i, scale).join(",")).join(" ");
+  const dataPolygon = keys.map((key, i) => point(i, Math.max(0, Math.min(max, Number(values[key] ?? 0))) / max).join(",")).join(" ");
   return <section className="mt-4 overflow-hidden rounded-xl border border-white/10 bg-black/25 p-3" aria-label={title}>
     <div className="flex items-center justify-between gap-2">
       <div><h3 className="font-display text-xl">{title}</h3><p className="text-xs text-muted">Distribuição atual · escala 0–{max}</p></div>
