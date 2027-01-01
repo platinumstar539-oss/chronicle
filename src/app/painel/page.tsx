@@ -41,7 +41,7 @@ export default async function Panel() {
       </div> : <p className="text-sm text-muted">Você ainda não participa de nenhuma campanha.</p>}
       {admin&&<form action={createCampaign} className="mt-6 flex flex-wrap gap-2 border-t border-white/15 pt-5">
         <input name="name" required maxLength={80} aria-label={t.name} placeholder={t.name} className="min-w-0 flex-1 border border-muted bg-bg p-2"/>
-        <select name="universe" aria-label="Sistema"><option value="gachiakuta">Gachiakuta</option><option value="bleach">Bleach</option><option value="avatar">Avatar: A Lenda de Aang</option><option value="avatar">Avatar: A Lenda de Aang</option><option value="fire-force">Fire Force</option><option value="blue-lock">Blue Lock</option><option value="hunter-x-hunter">Hunter × Hunter</option><option value="livre">Sistema livre</option></select>
+        <select name="universe" aria-label="Sistema"><option value="gachiakuta">Gachiakuta</option><option value="bleach">Bleach</option><option value="avatar">Avatar: A Lenda de Aang</option><option value="fire-force">Fire Force</option><option value="blue-lock">Blue Lock</option><option value="hunter-x-hunter">Hunter × Hunter</option><option value="livre">Sistema livre</option></select>
         <button className="bg-ink px-4 py-2 font-semibold text-bg">{t.createCampaign}</button>
       </form>}
     </section>
