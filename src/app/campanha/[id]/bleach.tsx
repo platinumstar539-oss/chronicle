@@ -6,6 +6,7 @@ import { BleachSheetForm } from "./bleach-sheet-form";
 import { BLEACH_RACIAL_TRAIT_BY_ORIGIN } from "@/universes/bleach/rules";
 import { availableBleachTechniques } from "@/universes/bleach/engine";
 import { CampaignHeader } from "./campaign-header";
+import { RadarChart } from "@/components/radar-chart";
 
 type Row = { id: string; name: string; owner_id: string; approved: boolean; image_url: string | null; sheet: Record<string, any> };
 const feedback: Record<string, string> = {
@@ -66,6 +67,7 @@ export async function BleachCampaign({ id, name, gm, userId, owner, canCreate, m
             <p><b>Condição:</b> {sheet.condition || "Nenhuma"} · <b>Nível:</b> {level} · <b>XP:</b> {sheet.progression?.xp ?? 0}</p>
             <p><b>Passiva racial:</b> {trait?.passive.name ?? "—"} — {trait?.passive.description ?? ""}</p>
             <p><b>Atributos finais:</b> {Object.entries(attributes).map(([key, value]) => `${key} ${value}`).join(" · ")}</p>
+            <RadarChart theme="bleach" max={10} values={attributes} labels={{forca:"Força",agilidade:"Agilidade",resistencia:"Resistência",percepcao:"Percepção",intelecto:"Intelecto",controleEspiritual:"Controle Espiritual",presenca:"Presença"}} />
             <p><b>Recurso:</b> {sheet.resource?.name ?? "—"} {sheet.resource?.current ?? 0}/{sheet.resource?.max ?? 0}</p>
             <p><b>Formas ativas:</b> {(sheet.activeForms ?? []).join(", ") || "Nenhuma"}</p>
             <p><b>Condições:</b> {(sheet.conditions ?? []).join(", ") || "Nenhuma"}</p>
