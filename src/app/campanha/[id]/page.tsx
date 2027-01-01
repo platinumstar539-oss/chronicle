@@ -10,6 +10,7 @@ import { DeleteSheet } from "@/components/delete-sheet";
 import { CharacterImageUpload } from "@/components/character-image-upload";
 import { Sheet,type Character } from "./ficha";
 import { BleachCampaign } from "./bleach";
+import { AvatarCampaign } from "./avatar";
 import { CampaignHeader } from "./campaign-header";
 export default async function Campaign({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{msg?:string}>}) {
  const locale=toLocale((await cookies()).get("locale")?.value),t=dictionaries[locale];const {id}=await params;const {msg}=await searchParams;
@@ -17,6 +18,7 @@ export default async function Campaign({params,searchParams}:{params:Promise<{id
  const {data:campaign}=await db.from("campaigns").select().eq("id",id).single();if(!campaign)notFound();
  const {data:me}=await db.from("campaign_members").select("role").eq("campaign_id",id).eq("user_id",user.id).single();if(!me)notFound();
  if(campaign.universe_id==="bleach")return <BleachCampaign id={id} name={campaign.name} gm={me.role==="owner"||me.role==="master"} userId={user.id} owner={me.role==="owner"} canCreate={me.role!=="observer"} msg={msg}/>;
+ if(campaign.universe_id==="avatar")return <AvatarCampaign id={id} name={campaign.name} gm={me.role==="owner"||me.role==="master"} userId={user.id} owner={me.role==="owner"} canCreate={me.role!=="observer"} msg={msg}/>;
  if(campaign.universe_id==="hunter-x-hunter")return <HunterCampaign id={id} name={campaign.name} gm={me.role==="owner"||me.role==="master"} userId={user.id} owner={me.role==="owner"} canCreate={me.role!=="observer"}/>;
  const gm=me.role==="owner"||me.role==="master";
  const {data:allCharacters}=await db.from("characters").select().eq("campaign_id",id).order("name");
