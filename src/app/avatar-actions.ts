@@ -19,7 +19,10 @@ export async function saveAvatarCharacter(f:FormData){
  const validNation=(NATIONS as readonly string[]).includes(nation);
  const valid=gm?Object.values(attributes).every(v=>Number.isInteger(v)&&v>=0&&v<=8)&&Object.values(skills).every(v=>Number.isInteger(v)&&v>=0&&v<=10):validAttributes(attributes)&&validSkills(skills);
  if(!name||name.length>80||!validNation||!valid||str(f,"bending").length>80)redirect(`/campanha/${campaign}?msg=invalid`);
- const path=str(f,"path")||"bender";\n const bending=path==="non_bender"?"Não dobrador":str(f,"bending");\n const unlocked=gm?str(f,"unlocked").split(",").map(x=>x.trim()).filter(Boolean).slice(0,20):(previous.unlocked??[]);\n const sheet={...previous,path,nation,bending,unlocked,avatarState:gm?str(f,"avatarState")==="true":(previous.avatarState??false),attributes,skills,profile:{age:str(f,"age"),origin:str(f,"origin"),appearance:str(f,"appearance"),personality:str(f,"personality"),history:str(f,"history"),goal:str(f,"goal")},level:gm?Math.max(1,num(f,"level")||1):(previous.level??1),xp:gm?Math.max(0,num(f,"xp")):(previous.xp??0),techniques:str(f,"techniques"),specialization:str(f,"specialization"),notes:str(f,"notes")};
+ const path=str(f,"path")||"bender";
+ const bending=path==="non_bender"?"Não dobrador":str(f,"bending");
+ const unlocked=gm?str(f,"unlocked").split(",").map(x=>x.trim()).filter(Boolean).slice(0,20):(previous.unlocked??[]);
+ const sheet={...previous,path,nation,bending,unlocked,avatarState:gm?str(f,"avatarState")==="true":(previous.avatarState??false),attributes,skills,profile:{age:str(f,"age"),origin:str(f,"origin"),appearance:str(f,"appearance"),personality:str(f,"personality"),history:str(f,"history"),goal:str(f,"goal")},level:gm?Math.max(1,num(f,"level")||1):(previous.level??1),xp:gm?Math.max(0,num(f,"xp")):(previous.xp??0),techniques:str(f,"techniques"),specialization:str(f,"specialization"),notes:str(f,"notes")};
  const row={name,sheet};
  const result=id?await db.from("characters").update(row).eq("id",id).eq("campaign_id",campaign):await db.from("characters").insert({...row,campaign_id:campaign,owner_id:user.id});
  revalidatePath(`/campanha/${campaign}`);redirect(`/campanha/${campaign}?msg=${result.error?"failed":"saved"}`);
