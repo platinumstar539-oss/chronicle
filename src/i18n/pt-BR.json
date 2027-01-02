@@ -57,5 +57,6 @@
   "authPassword": "A senha não atende aos requisitos. Use pelo menos 8 caracteres.",
   "authEmail": "Informe um endereço de e-mail válido.",
   "fireForceSummary": "RPG de Fire Force: gerações pirocinéticas, companhias especiais, combustão, Adolla e combate.",
-  "avatarSummary": "Quatro nações, dobra elemental e equilíbrio."
+  "avatarSummary": "Quatro nações, dobra elemental e equilíbrio.",
+  "soloLevelingSummary": "Caçadores, portais, dungeons, guildas, o Sistema e o Exército das Sombras."
 }
