@@ -44,7 +44,7 @@ export async function createSoloLevelingRecord(f:FormData) {
 }
 export async function updateSoloLevelingRecord(f:FormData) {
  const campaign=s(f,"campaign"),id=s(f,"id"),status=s(f,"status"),{db,gm}=await access(campaign);
- if(!gm||!["open","active","completed","failed","closed"].includes(status))redirect(`/campanha/${campaign}`);
+ if(!gm||!["open","active","completed","failed","closed","pending","approved","rejected","detected","unstable","break"].includes(status))redirect(`/campanha/${campaign}`);
  const {error}=await db.from("solo_leveling_records").update({status}).eq("id",id).eq("campaign_id",campaign);
  revalidatePath(`/campanha/${campaign}`);redirect(`/campanha/${campaign}${error?"?msg=failed":"?msg=saved"}`);
 }
@@ -63,5 +63,14 @@ export async function saveSoloLevelingShadows(f:FormData) {
  const {data}=await db.from("characters").select("sheet").eq("id",id).eq("campaign_id",campaign).maybeSingle();if(!data)redirect(`/campanha/${campaign}`);
  const sheet=data.sheet??{},shadows=s(f,"shadows").split("\n").map(x=>x.trim()).filter(Boolean).slice(0,30).map((line,i)=>{const [name,rank="Soldado"]=line.split("|").map(x=>x.trim());return {name,rank:SHADOW_TIERS.includes(rank as any)?rank:"Soldado",level:1,order:i+1};});
  const {error}=await db.from("characters").update({sheet:{...sheet,shadowUnlocked:f.get("unlocked")==="on",shadows}}).eq("id",id).eq("campaign_id",campaign);
+ revalidatePath(`/campanha/${campaign}`);redirect(`/campanha/${campaign}${error?"?msg=failed":"?msg=saved"}`);
+}
+
+export async function requestSoloLevelingShadow(f:FormData) {
+ const campaign=s(f,"campaign"),id=s(f,"character"),target=s(f,"target"),{db,user,gm}=await access(campaign);
+ if(gm||target.length<2||target.length>80)redirect(`/campanha/${campaign}?msg=invalid`);
+ const {data:character}=await db.from("characters").select("name,owner_id,sheet").eq("id",id).eq("campaign_id",campaign).maybeSingle();
+ if(!character||character.owner_id!==user.id||!character.sheet?.shadowUnlocked)redirect(`/campanha/${campaign}?msg=forbidden`);
+ const {error}=await db.from("solo_leveling_records").insert({campaign_id:campaign,kind:"shadow_request",title:`Extração: ${target}`,payload:{characterId:id,characterName:character.name,target},created_by:user.id,status:"pending",is_secret:false});
  revalidatePath(`/campanha/${campaign}`);redirect(`/campanha/${campaign}${error?"?msg=failed":"?msg=saved"}`);
 }
