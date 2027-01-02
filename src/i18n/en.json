@@ -57,5 +57,6 @@
   "authPassword": "Password does not meet the requirements. Use at least 8 characters.",
   "authEmail": "Enter a valid email address.",
   "fireForceSummary": "Fire Force RPG: pyrokinetic generations, special fire brigades, combustion, Adolla and combat.",
-  "avatarSummary": "Four nations, elemental bending and balance."
+  "avatarSummary": "Four nations, elemental bending and balance.",
+  "soloLevelingSummary": "Hunters, gates, dungeons, guilds, the System and the Shadow Army."
 }
