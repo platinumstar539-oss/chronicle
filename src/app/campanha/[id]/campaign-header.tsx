@@ -5,6 +5,7 @@ const universeVisuals: Record<string,{label:string;image:string;subtitle:string}
 
  bleach:{label:"BLEACH",image:"https://cdn.myanimelist.net/images/anime/3/40451l.jpg",subtitle:"Soul Society · Shinigami · Quincy · Hollows"},
  "hunter-x-hunter":{label:"HUNTER × HUNTER",image:"https://cdn.myanimelist.net/images/anime/1337/99013l.jpg",subtitle:"Hunters · Nen · Jornadas e descobertas"},
+ "solo-leveling":{label:"SOLO LEVELING",image:"https://cdn.myanimelist.net/images/anime/1926/140799l.jpg",subtitle:"Caçadores · Portais · Dungeons · O Sistema"},
  gachiakuta:{label:"GACHIAKUTA",image:"https://gachiakuta-anime.com/assets/img/top/main/kv.jpg",subtitle:"Cleaners · Jinki · A esfera e o Abismo"},
  free:{label:"SISTEMA LIVRE",image:"",subtitle:"Uma campanha original do Chronicle"},
 };
