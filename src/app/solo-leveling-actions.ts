@@ -15,13 +15,21 @@ export async function saveSoloLevelingCharacter(f:FormData) {
  const campaign=s(f,"campaign"),id=s(f,"id"),name=s(f,"name"),{db,user,member,gm}=await access(campaign);
  if(member.role==="observer")redirect(`/campanha/${campaign}`);
  const attributes=Object.fromEntries(ATTRIBUTES.map(k=>[k,n(f,k)])) as Record<(typeof ATTRIBUTES)[number],number>;
- if(name.length<2||name.length>80||(!gm&&!validAttributes(attributes))||(gm&&!ATTRIBUTES.every(k=>Number.isInteger(attributes[k])&&attributes[k]>=0&&attributes[k]<=20)))redirect(`/campanha/${campaign}?msg=invalid`);
+ if(name.length<2||name.length>80||(gm&&!ATTRIBUTES.every(k=>Number.isInteger(attributes[k])&&attributes[k]>=0&&attributes[k]<=20)))redirect(`/campanha/${campaign}?msg=invalid`);
  let previous:any={};
  if(id){const {data}=await db.from("characters").select("owner_id,campaign_id,sheet").eq("id",id).maybeSingle();if(!data||data.campaign_id!==campaign||(!gm&&data.owner_id!==user.id))redirect(`/campanha/${campaign}?msg=forbidden`);previous=data.sheet??{};}
+ if(!gm){
+  if(!id&&!validAttributes(attributes))redirect(`/campanha/${campaign}?msg=invalid`);
+  if(id){
+   const old=previous.attributes??{},delta=ATTRIBUTES.reduce((sum,k)=>sum+(attributes[k]-(old[k]??0)),0);
+   if(ATTRIBUTES.some(k=>attributes[k]<(old[k]??0)||attributes[k]>20)||delta<0||delta>(previous.availablePoints??0))redirect(`/campanha/${campaign}?msg=invalid`);
+   previous.availablePoints=Math.max(0,(previous.availablePoints??0)-delta);
+  }
+ }
  const level=gm?Math.max(1,Math.min(20,n(f,"level",previous.level??1))):(previous.level??1);
  const xp=gm?Math.max(0,n(f,"xp",previous.xp??0)):(previous.xp??0);
  const stats=resources(attributes,level);
- const sheet={...previous,universe:"solo-leveling",profile:{age:s(f,"age"),origin:s(f,"origin"),personality:s(f,"personality"),history:s(f,"history")},attributes,level,xp,rank:gm?(s(f,"rank")||previous.rank||"E"):(previous.rank??"E"),systemAwakened:gm?f.get("systemAwakened")==="on":(previous.systemAwakened??false),class:gm?(s(f,"class")||previous.class||"A definir"):(previous.class||"A definir"),hunterType:s(f,"hunterType")||previous.hunterType||"A definir",currentPv:gm?n(f,"currentPv",stats.pv):(previous.currentPv??stats.pv),maxPv:stats.pv,currentPm:gm?n(f,"currentPm",stats.pm):(previous.currentPm??stats.pm),maxPm:stats.pm,stamina:stats.stamina,skills:gm?s(f,"skills").split("\n").map(x=>x.trim()).filter(Boolean).slice(0,30):(previous.skills??[]),equipment:gm?s(f,"equipment").split("\n").map(x=>x.trim()).filter(Boolean).slice(0,30):(previous.equipment??[]),inventory:gm?s(f,"inventory").split("\n").map(x=>x.trim()).filter(Boolean).slice(0,60):(previous.inventory??[]),shadowUnlocked:previous.shadowUnlocked??false,shadows:previous.shadows??[]};
+ const sheet={...previous,universe:"solo-leveling",profile:{age:s(f,"age"),origin:s(f,"origin"),personality:s(f,"personality"),history:s(f,"history")},attributes,level,xp,rank:gm?(s(f,"rank")||previous.rank||"E"):(previous.rank??"E"),systemAwakened:gm?f.get("systemAwakened")==="on":(previous.systemAwakened??false),class:gm?(s(f,"class")||previous.class||"A definir"):(previous.class||"A definir"),hunterType:s(f,"hunterType")||previous.hunterType||"A definir",currentPv:gm?n(f,"currentPv",stats.pv):(previous.currentPv??stats.pv),maxPv:stats.pv,currentPm:gm?n(f,"currentPm",stats.pm):(previous.currentPm??stats.pm),maxPm:stats.pm,stamina:stats.stamina,skills:gm?s(f,"skills").split("\n").map(x=>x.trim()).filter(Boolean).slice(0,30):(previous.skills??[]),equipment:gm?s(f,"equipment").split("\n").map(x=>x.trim()).filter(Boolean).slice(0,30):(previous.equipment??[]),inventory:gm?s(f,"inventory").split("\n").map(x=>x.trim()).filter(Boolean).slice(0,60):(previous.inventory??[]),shadowUnlocked:previous.shadowUnlocked??false,shadows:previous.shadows??[],availablePoints:previous.availablePoints??0};
  const row={name,sheet};
  const result=id?await db.from("characters").update(row).eq("id",id).eq("campaign_id",campaign):await db.from("characters").insert({...row,campaign_id:campaign,owner_id:user.id});
  revalidatePath(`/campanha/${campaign}`);redirect(`/campanha/${campaign}${result.error?"?msg=failed":"?msg=saved"}`);
@@ -45,9 +53,9 @@ export async function awardSoloLevelingXp(f:FormData) {
  if(!gm||amount<0||amount>5000)redirect(`/campanha/${campaign}`);
  const {data}=await db.from("characters").select("sheet").eq("id",id).eq("campaign_id",campaign).maybeSingle();
  if(!data)redirect(`/campanha/${campaign}`);
- const sheet=data.sheet??{};if(!sheet.systemAwakened)redirect(`/campanha/${campaign}?msg=system-locked`);const xp=Math.max(0,(sheet.xp??0)+amount),level=levelForXp(xp);
+ const sheet=data.sheet??{};if(!sheet.systemAwakened)redirect(`/campanha/${campaign}?msg=system-locked`);const xp=Math.max(0,(sheet.xp??0)+amount),level=Math.min(20,levelForXp(xp)),oldLevel=sheet.level??1,availablePoints=(sheet.availablePoints??0)+Math.max(0,level-oldLevel)*3;
  const stats=resources(sheet.attributes??{forca:2,agilidade:2,vitalidade:2,inteligencia:2,percepcao:2},level);
- const {error}=await db.from("characters").update({sheet:{...sheet,xp,level,maxPv:stats.pv,maxPm:stats.pm,currentPv:Math.min(sheet.currentPv??stats.pv,stats.pv),currentPm:Math.min(sheet.currentPm??stats.pm,stats.pm)}}).eq("id",id).eq("campaign_id",campaign);
+ const {error}=await db.from("characters").update({sheet:{...sheet,xp,level,availablePoints,maxPv:stats.pv,maxPm:stats.pm,currentPv:Math.min(sheet.currentPv??stats.pv,stats.pv),currentPm:Math.min(sheet.currentPm??stats.pm,stats.pm)}}).eq("id",id).eq("campaign_id",campaign);
  revalidatePath(`/campanha/${campaign}`);redirect(`/campanha/${campaign}${error?"?msg=failed":"?msg=saved"}`);
 }
 export async function saveSoloLevelingShadows(f:FormData) {
