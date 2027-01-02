@@ -15,4 +15,5 @@ drop policy if exists solo_leveling_records_read on public.solo_leveling_records
 create policy solo_leveling_records_read on public.solo_leveling_records for select to authenticated using (public.has_role(campaign_id, array['owner','master','player','observer']::member_role[]));
 drop policy if exists solo_leveling_records_manage on public.solo_leveling_records;
 create policy solo_leveling_records_manage on public.solo_leveling_records for all to authenticated using (public.has_role(campaign_id, array['owner','master']::member_role[])) with check (public.has_role(campaign_id, array['owner','master']::member_role[]));
+revoke all on public.solo_leveling_records from anon, authenticated;
 grant select,insert,update,delete on public.solo_leveling_records to authenticated;
