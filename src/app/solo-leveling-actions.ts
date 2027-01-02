@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { ATTRIBUTES,validAttributes,levelForXp,rankForLevel,resources } from "@/universes/solo-leveling/rules";
+import { ATTRIBUTES,validAttributes,levelForXp,resources } from "@/universes/solo-leveling/rules";
 const s=(f:FormData,k:string)=>String(f.get(k)??"").trim();
 const n=(f:FormData,k:string,d=0)=>{const v=Number(f.get(k));return Number.isFinite(v)?Math.trunc(v):d;};
 async function access(campaign:string) {
@@ -21,7 +21,7 @@ export async function saveSoloLevelingCharacter(f:FormData) {
  const level=gm?Math.max(1,Math.min(20,n(f,"level",previous.level??1))):(previous.level??1);
  const xp=gm?Math.max(0,n(f,"xp",previous.xp??0)):(previous.xp??0);
  const stats=resources(attributes,level);
- const sheet={...previous,universe:"solo-leveling",profile:{age:s(f,"age"),origin:s(f,"origin"),personality:s(f,"personality"),history:s(f,"history")},attributes,level,xp,rank:rankForLevel(level),class:s(f,"class")||previous.class||"A definir",hunterType:s(f,"hunterType")||previous.hunterType||"A definir",currentPv:gm?n(f,"currentPv",stats.pv):(previous.currentPv??stats.pv),maxPv:stats.pv,currentPm:gm?n(f,"currentPm",stats.pm):(previous.currentPm??stats.pm),maxPm:stats.pm,stamina:stats.stamina,skills:previous.skills??[],equipment:previous.equipment??[],inventory:previous.inventory??[],shadowUnlocked:previous.shadowUnlocked??false,shadows:previous.shadows??[]};
+ const sheet={...previous,universe:"solo-leveling",profile:{age:s(f,"age"),origin:s(f,"origin"),personality:s(f,"personality"),history:s(f,"history")},attributes,level,xp,rank:gm?(s(f,"rank")||previous.rank||"E"):(previous.rank??"E"),systemAwakened:gm?f.get("systemAwakened")==="on":(previous.systemAwakened??false),class:s(f,"class")||previous.class||"A definir",hunterType:s(f,"hunterType")||previous.hunterType||"A definir",currentPv:gm?n(f,"currentPv",stats.pv):(previous.currentPv??stats.pv),maxPv:stats.pv,currentPm:gm?n(f,"currentPm",stats.pm):(previous.currentPm??stats.pm),maxPm:stats.pm,stamina:stats.stamina,skills:previous.skills??[],equipment:previous.equipment??[],inventory:previous.inventory??[],shadowUnlocked:previous.shadowUnlocked??false,shadows:previous.shadows??[]};
  const row={name,sheet};
  const result=id?await db.from("characters").update(row).eq("id",id).eq("campaign_id",campaign):await db.from("characters").insert({...row,campaign_id:campaign,owner_id:user.id});
  revalidatePath(`/campanha/${campaign}`);redirect(`/campanha/${campaign}${result.error?"?msg=failed":"?msg=saved"}`);
@@ -45,9 +45,9 @@ export async function awardSoloLevelingXp(f:FormData) {
  if(!gm||amount<0||amount>5000)redirect(`/campanha/${campaign}`);
  const {data}=await db.from("characters").select("sheet").eq("id",id).eq("campaign_id",campaign).maybeSingle();
  if(!data)redirect(`/campanha/${campaign}`);
- const sheet=data.sheet??{},xp=Math.max(0,(sheet.xp??0)+amount),level=levelForXp(xp);
+ const sheet=data.sheet??{};if(!sheet.systemAwakened)redirect(`/campanha/${campaign}?msg=system-locked`);const xp=Math.max(0,(sheet.xp??0)+amount),level=levelForXp(xp);
  const stats=resources(sheet.attributes??{forca:2,agilidade:2,vitalidade:2,inteligencia:2,percepcao:2},level);
- const {error}=await db.from("characters").update({sheet:{...sheet,xp,level,rank:rankForLevel(level),maxPv:stats.pv,maxPm:stats.pm,currentPv:Math.min(sheet.currentPv??stats.pv,stats.pv),currentPm:Math.min(sheet.currentPm??stats.pm,stats.pm)}}).eq("id",id).eq("campaign_id",campaign);
+ const {error}=await db.from("characters").update({sheet:{...sheet,xp,level,maxPv:stats.pv,maxPm:stats.pm,currentPv:Math.min(sheet.currentPv??stats.pv,stats.pv),currentPm:Math.min(sheet.currentPm??stats.pm,stats.pm)}}).eq("id",id).eq("campaign_id",campaign);
  revalidatePath(`/campanha/${campaign}`);redirect(`/campanha/${campaign}${error?"?msg=failed":"?msg=saved"}`);
 }
 export async function saveSoloLevelingShadows(f:FormData) {
