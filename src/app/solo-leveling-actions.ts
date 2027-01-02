@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { ATTRIBUTES,validAttributes,levelForXp,resources } from "@/universes/solo-leveling/rules";
+import { ATTRIBUTES,SHADOW_TIERS,validAttributes,levelForXp,resources } from "@/universes/solo-leveling/rules";
 const s=(f:FormData,k:string)=>String(f.get(k)??"").trim();
 const n=(f:FormData,k:string,d=0)=>{const v=Number(f.get(k));return Number.isFinite(v)?Math.trunc(v):d;};
 async function access(campaign:string) {
@@ -21,7 +21,7 @@ export async function saveSoloLevelingCharacter(f:FormData) {
  const level=gm?Math.max(1,Math.min(20,n(f,"level",previous.level??1))):(previous.level??1);
  const xp=gm?Math.max(0,n(f,"xp",previous.xp??0)):(previous.xp??0);
  const stats=resources(attributes,level);
- const sheet={...previous,universe:"solo-leveling",profile:{age:s(f,"age"),origin:s(f,"origin"),personality:s(f,"personality"),history:s(f,"history")},attributes,level,xp,rank:gm?(s(f,"rank")||previous.rank||"E"):(previous.rank??"E"),systemAwakened:gm?f.get("systemAwakened")==="on":(previous.systemAwakened??false),class:s(f,"class")||previous.class||"A definir",hunterType:s(f,"hunterType")||previous.hunterType||"A definir",currentPv:gm?n(f,"currentPv",stats.pv):(previous.currentPv??stats.pv),maxPv:stats.pv,currentPm:gm?n(f,"currentPm",stats.pm):(previous.currentPm??stats.pm),maxPm:stats.pm,stamina:stats.stamina,skills:previous.skills??[],equipment:previous.equipment??[],inventory:previous.inventory??[],shadowUnlocked:previous.shadowUnlocked??false,shadows:previous.shadows??[]};
+ const sheet={...previous,universe:"solo-leveling",profile:{age:s(f,"age"),origin:s(f,"origin"),personality:s(f,"personality"),history:s(f,"history")},attributes,level,xp,rank:gm?(s(f,"rank")||previous.rank||"E"):(previous.rank??"E"),systemAwakened:gm?f.get("systemAwakened")==="on":(previous.systemAwakened??false),class:s(f,"class")||previous.class||"A definir",hunterType:s(f,"hunterType")||previous.hunterType||"A definir",currentPv:gm?n(f,"currentPv",stats.pv):(previous.currentPv??stats.pv),maxPv:stats.pv,currentPm:gm?n(f,"currentPm",stats.pm):(previous.currentPm??stats.pm),maxPm:stats.pm,stamina:stats.stamina,skills:gm?s(f,"skills").split("\n").map(x=>x.trim()).filter(Boolean).slice(0,30):(previous.skills??[]),equipment:gm?s(f,"equipment").split("\n").map(x=>x.trim()).filter(Boolean).slice(0,30):(previous.equipment??[]),inventory:gm?s(f,"inventory").split("\n").map(x=>x.trim()).filter(Boolean).slice(0,60):(previous.inventory??[]),shadowUnlocked:previous.shadowUnlocked??false,shadows:previous.shadows??[]};
  const row={name,sheet};
  const result=id?await db.from("characters").update(row).eq("id",id).eq("campaign_id",campaign):await db.from("characters").insert({...row,campaign_id:campaign,owner_id:user.id});
  revalidatePath(`/campanha/${campaign}`);redirect(`/campanha/${campaign}${result.error?"?msg=failed":"?msg=saved"}`);
@@ -53,7 +53,7 @@ export async function awardSoloLevelingXp(f:FormData) {
 export async function saveSoloLevelingShadows(f:FormData) {
  const campaign=s(f,"campaign"),id=s(f,"id"),{db,gm}=await access(campaign);if(!gm)redirect(`/campanha/${campaign}`);
  const {data}=await db.from("characters").select("sheet").eq("id",id).eq("campaign_id",campaign).maybeSingle();if(!data)redirect(`/campanha/${campaign}`);
- const sheet=data.sheet??{},shadows=s(f,"shadows").split("\n").map(x=>x.trim()).filter(Boolean).slice(0,30).map((name,i)=>({name,rank:"Soldado",level:1,order:i+1}));
+ const sheet=data.sheet??{},shadows=s(f,"shadows").split("\n").map(x=>x.trim()).filter(Boolean).slice(0,30).map((line,i)=>{const [name,rank="Soldado"]=line.split("|").map(x=>x.trim());return {name,rank:SHADOW_TIERS.includes(rank as any)?rank:"Soldado",level:1,order:i+1};});
  const {error}=await db.from("characters").update({sheet:{...sheet,shadowUnlocked:f.get("unlocked")==="on",shadows}}).eq("id",id).eq("campaign_id",campaign);
  revalidatePath(`/campanha/${campaign}`);redirect(`/campanha/${campaign}${error?"?msg=failed":"?msg=saved"}`);
 }
