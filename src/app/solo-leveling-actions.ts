@@ -29,9 +29,9 @@ export async function saveSoloLevelingCharacter(f:FormData) {
 export async function createSoloLevelingRecord(f:FormData) {
  const campaign=s(f,"campaign"),kind=s(f,"kind"),title=s(f,"title"),{db,user,gm}=await access(campaign);
  if(!gm)redirect(`/campanha/${campaign}`);
- if(!["gate","mission","guild"].includes(kind)||title.length<2||title.length>100)redirect(`/campanha/${campaign}?msg=invalid`);
- const payload=kind==="gate"?{rank:s(f,"rank"),location:s(f,"location"),boss:s(f,"boss"),recommendedLevel:n(f,"recommendedLevel",1),rewardXp:n(f,"rewardXp",50),notes:s(f,"notes")}:kind==="mission"?{category:s(f,"category"),objective:s(f,"objective"),rewardXp:n(f,"rewardXp",25),reward:s(f,"reward"),notes:s(f,"notes")}:{description:s(f,"notes")};
- const {error}=await db.from("solo_leveling_records").insert({campaign_id:campaign,kind,title,payload,created_by:user.id});
+ if(!["gate","mission","guild","monster","item","skill","raid"].includes(kind)||title.length<2||title.length>100)redirect(`/campanha/${campaign}?msg=invalid`);
+ const payload=kind==="gate"?{rank:s(f,"rank"),location:s(f,"location"),boss:s(f,"boss"),recommendedLevel:n(f,"recommendedLevel",1),rewardXp:n(f,"rewardXp",50),notes:s(f,"notes")}:kind==="mission"?{category:s(f,"category"),objective:s(f,"objective"),rewardXp:n(f,"rewardXp",25),reward:s(f,"reward"),notes:s(f,"notes")}:kind==="monster"?{rank:s(f,"rank"),role:s(f,"role"),hp:n(f,"hp",20),defense:n(f,"defense",10),xp:n(f,"monsterXp",10),habitat:s(f,"habitat"),traits:s(f,"traits"),notes:s(f,"notes")}:kind==="item"?{rank:s(f,"rank"),slot:s(f,"slot"),bonus:s(f,"bonus"),effect:s(f,"effect"),quantity:n(f,"quantity",1)}:kind==="skill"?{category:s(f,"category"),rank:s(f,"rank"),cost:n(f,"cost"),effect:s(f,"effect"),limitation:s(f,"limitation")}:kind==="raid"?{gate:s(f,"gate"),teamSize:n(f,"teamSize",4),phases:s(f,"phases"),reward:s(f,"reward"),notes:s(f,"notes")}:{description:s(f,"notes")};
+ const {error}=await db.from("solo_leveling_records").insert({campaign_id:campaign,kind,title,payload,created_by:user.id,is_secret:f.get("secret")==="on"});
  revalidatePath(`/campanha/${campaign}`);redirect(`/campanha/${campaign}${error?"?msg=failed":"?msg=saved"}`);
 }
 export async function updateSoloLevelingRecord(f:FormData) {
