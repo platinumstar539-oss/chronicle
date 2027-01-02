@@ -13,6 +13,7 @@ import { BleachCampaign } from "./bleach";
 import { AvatarCampaign } from "./avatar";
 import { CampaignHeader } from "./campaign-header";
 import { FireForceCampaign } from "./fire-force";
+import { SoloLevelingCampaign } from "./solo-leveling";
 import { CampaignJoinCard } from "./join-card";
 export default async function Campaign({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{msg?:string}>}) {
  const locale=toLocale((await cookies()).get("locale")?.value),t=dictionaries[locale];const {id}=await params;const {msg}=await searchParams;
@@ -30,6 +31,7 @@ export default async function Campaign({params,searchParams}:{params:Promise<{id
  if(campaign.universe_id==="fire-force")return <FireForceCampaign id={id} name={campaign.name} gm={me.role==="owner"||me.role==="master"} userId={user.id} canCreate={me.role!=="observer"} msg={msg}/>;
  if(campaign.universe_id==="bleach")return <BleachCampaign id={id} name={campaign.name} gm={me.role==="owner"||me.role==="master"} userId={user.id} owner={me.role==="owner"} canCreate={me.role!=="observer"} msg={msg}/>;
  if(campaign.universe_id==="hunter-x-hunter")return <HunterCampaign id={id} name={campaign.name} gm={me.role==="owner"||me.role==="master"} userId={user.id} owner={me.role==="owner"} canCreate={me.role!=="observer"}/>;
+ if(campaign.universe_id==="solo-leveling")return <SoloLevelingCampaign id={id} name={campaign.name} gm={me.role==="owner"||me.role==="master"} userId={user.id} canCreate={me.role!=="observer"} msg={msg}/>;
  const gm=me.role==="owner"||me.role==="master";
  const {data:allCharacters}=await db.from("characters").select().eq("campaign_id",id).order("name");
  const characters=gm?allCharacters:(allCharacters??[]).filter(character=>character.owner_id===user.id);
