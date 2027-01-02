@@ -5,4 +5,5 @@ export const themes: Record<string, { name: string; accent: string; bg: string }
   roxo: { name: "Roxo", accent: "147 51 234", bg: "18 9 28" },
   verde: { name: "Verde", accent: "22 163 74", bg: "7 20 13" },
   rosa: { name: "Rosa", accent: "219 39 119", bg: "26 9 18" },
+  "solo-leveling": { name: "Azul Holográfico (Solo Leveling)", accent: "34 211 238", bg: "2 10 18" },
 };
