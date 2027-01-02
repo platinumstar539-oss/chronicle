@@ -20,3 +20,49 @@ export const SYSTEM_SKILLS = [
  {name:"Recuperação",type:"Passiva",description:"Melhora a recuperação entre cenas."}
 ] as const;
 export const SHADOW_RANKS = ["Soldado","Elite","Cavaleiro","General","Marechal"] as const;
+
+export const HUNTER_ARCHETYPES = [
+ {name:"Combatente",role:"Dano",description:"Especialista em confronto direto."},
+ {name:"Tanque",role:"Defesa",description:"Protege aliados e sustenta a linha de frente."},
+ {name:"Assassino",role:"Mobilidade",description:"Prioriza velocidade e oportunidades."},
+ {name:"Mago",role:"Mana",description:"Canaliza energia mágica em efeitos e controle."},
+ {name:"Curandeiro",role:"Suporte",description:"Recupera aliados e remove condições."},
+ {name:"Suporte",role:"Utilidade",description:"Amplia a eficiência e coordenação do grupo."},
+ {name:"Invocador",role:"Invocações",description:"Coordena entidades auxiliares."},
+ {name:"Especialista",role:"Versátil",description:"Possui uma habilidade singular."}
+] as const;
+export const HUNTER_SKILLS = [
+ {name:"Golpe Concentrado",category:"Ativa",rank:"E",cost:3,description:"Ação ofensiva focada em um alvo."},
+ {name:"Passo Rápido",category:"Ativa",rank:"D",cost:4,description:"Reposicionamento para criar vantagem."},
+ {name:"Barreira de Mana",category:"Ativa",rank:"C",cost:5,description:"Reduz o impacto de uma ameaça sobre um aliado."},
+ {name:"Pulso Mágico",category:"Ativa",rank:"C",cost:5,description:"Onda de energia para controle de área."},
+ {name:"Sentidos Aguçados",category:"Passiva",rank:"E",cost:0,description:"Melhora a percepção de perigos e rastros."},
+ {name:"Recuperação Acelerada",category:"Passiva",rank:"B",cost:0,description:"Aprimora a recuperação entre cenas."},
+ {name:"Domínio de Mana",category:"Passiva",rank:"A",cost:0,description:"Aumenta o controle e a eficiência das habilidades."},
+ {name:"Despertar Arcano",category:"Ultimate",rank:"S",cost:10,description:"Libera temporariamente o potencial máximo."}
+] as const;
+export const BESTIARY = [
+ {name:"Goblin",rank:"E",role:"Comum",hp:18,defense:10,xp:12,habitat:"Ruínas e cavernas",traits:"Ágil; costuma agir em grupo."},
+ {name:"Lobo Mágico",rank:"E",role:"Predador",hp:24,defense:12,xp:16,habitat:"Florestas e cavernas",traits:"Rastreio; investidas."},
+ {name:"Lycan",rank:"D",role:"Predador",hp:38,defense:13,xp:28,habitat:"Dungeons subterrâneas",traits:"Velocidade; sentidos aguçados."},
+ {name:"Aranha Gigante",rank:"D",role:"Monstro",hp:42,defense:14,xp:30,habitat:"Cavernas",traits:"Teias; emboscada."},
+ {name:"Cavaleiro Esqueleto",rank:"C",role:"Elite",hp:68,defense:16,xp:55,habitat:"Criptas",traits:"Resistência; disciplina."},
+ {name:"Mago Orc",rank:"B",role:"Elite",hp:92,defense:17,xp:85,habitat:"Fortalezas",traits:"Magia; liderança."},
+ {name:"Elfo de Gelo",rank:"A",role:"Elite",hp:120,defense:19,xp:130,habitat:"Dungeons congeladas",traits:"Controle de área; mobilidade."},
+ {name:"Formiga Alada",rank:"A",role:"Predador",hp:135,defense:20,xp:145,habitat:"Ilhas e ninhos",traits:"Voo; coordenação de enxame."},
+ {name:"Demônio Nobre",rank:"A",role:"Elite",hp:155,defense:21,xp:170,habitat:"Castelos demoníacos",traits:"Mana elevada; resistência."},
+ {name:"Guardião de Portal",rank:"S",role:"Chefe",hp:260,defense:24,xp:320,habitat:"Portais instáveis",traits:"Padrões especiais; grande resistência."}
+] as const;
+export const EQUIPMENT_CATALOG = [
+ {name:"Anel de Mana",slot:"Acessório",rank:"E",bonus:"+2 PM máximo",effect:"Amplia a reserva de mana."},
+ {name:"Pingente de Vitalidade",slot:"Acessório",rank:"D",bonus:"+4 PV máximo",effect:"Aumenta a resistência."},
+ {name:"Manto do Vigia",slot:"Armadura",rank:"C",bonus:"+1 Defesa",effect:"Proteção leve contra ameaças mágicas."},
+ {name:"Grevas do Vento",slot:"Armadura",rank:"B",bonus:"+1 Iniciativa",effect:"Favorece deslocamentos rápidos."},
+ {name:"Núcleo de Mana",slot:"Material",rank:"C",bonus:"Material de aprimoramento",effect:"Uso em receitas definidas pelo mestre."},
+ {name:"Poção de Recuperação",slot:"Consumível",rank:"E",bonus:"Recupera 10 PV",effect:"Uso único, conforme regras da campanha."}
+] as const;
+export const SHADOW_TIERS = ["Soldado","Elite","Cavaleiro","Cavaleiro de Elite","General","Marechal","Grande Marechal"] as const;
+export const SHADOW_RULES = {baseSlots:3,slotsPerMilestone:2,rankUpRequirement:"O mestre aprova após marcos narrativos e feitos relevantes.",loyalty:"Sombras seguem ordens e recebem funções; não substituem os demais jogadores."} as const;
+export const GUILD_ROLES = ["Mestre da Guilda","Vice-mestre","Recrutador","Líder de Equipe","Membro","Associado"] as const;
+export const GATE_STATES = ["Detectado","Aberto","Incursão em andamento","Instável","Concluído","Ruptura"] as const;
+export const RAID_RULES = {teamSize:{min:2,max:8},phases:["Reconhecimento","Entrada","Exploração","Chefe","Extração"],failure:"Uma incursão fracassada pode gerar consequências narrativas definidas pelo mestre."} as const;
